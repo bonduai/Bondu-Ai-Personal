@@ -136,7 +136,7 @@ async function send() {
   clearImg(); hist.push({ role: 'user', parts: parts });
   try {
     let ep = ['generativelanguage', 'googleapis', 'com'].join('.');
-    let md = '/v1beta/models/gemini-2.5-flash:generateContent?key=';
+    let md = '/v1beta/models/gemini-3.5-flash:generateContent?key=';
     let res = await fetch('https://' + ep + md + apiKey, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt() }] }, contents: hist })
