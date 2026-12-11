@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.bonduai.twa",
+        "sha256_cert_fingerprints": ["8E:16:8A:60:6B:EA:05:7F:E0:77:29:8E:6D:76:38:2A:85:A2:C0:7A:2E:B2:4E:52:9C:F3:9A:0B:EA:A0:6D:32"]
+      }
+    }]
