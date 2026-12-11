@@ -1,435 +1,199 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>বন্ধু - পার্সোনাল এআই এজেন্ট</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-        header { background-color: #1e293b; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-        .title-area h1 { font-size: 17px; color: #38bdf8; }
-        .title-area p { font-size: 11px; color: #94a3b8; }
-        .header-btns { display: flex; gap: 4px; }
-        .header-btns button { background: #334155; color: white; border: none; padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 12px; position: relative; }
-        .badge { position: absolute; top: -4px; right: -4px; background: #ef4444; color: white; font-size: 10px; padding: 1px 5px; border-radius: 50%; display: none; }
-        .mode-bar { display: flex; background: #1e293b; padding: 8px 10px; gap: 8px; justify-content: center; border-bottom: 1px solid #334155; }
-        .mode-btn { flex: 1; max-width: 200px; padding: 8px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 13px; }
-        .mode-sir.active { background: #0284c7; color: white; }
-        .mode-sir { background: #334155; color: #cbd5e1; }
-        .mode-friend.active { background: #ec4899; color: white; }
-        .mode-friend { background: #334155; color: #cbd5e1; }
-        #live-banner { display: none; background: #059669; color: white; text-align: center; padding: 7px; font-size: 12px; font-weight: bold; }
-        #alarm-banner { display: none; background: #dc2626; color: white; text-align: center; padding: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
-        #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
-        .msg { max-width: 82%; padding: 12px 15px; border-radius: 15px; line-height: 1.5; font-size: 15px; word-wrap: break-word; }
-        .user-msg { align-self: flex-end; background: #0284c7; color: white; border-bottom-right-radius: 2px; }
-        .ai-msg { align-self: flex-start; background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 2px; }
-        .friend-theme .user-msg { background: #db2777; }
-        .chat-img { max-width: 100%; border-radius: 10px; margin-bottom: 6px; display: block; max-height: 220px; object-fit: cover; }
-        #preview-container { display: none; background: #1e293b; padding: 8px 15px; border-top: 1px solid #334155; align-items: center; gap: 10px; }
-        #preview-img { height: 45px; width: 45px; border-radius: 8px; object-fit: cover; border: 1px solid #38bdf8; }
-        #remove-img { background: #ef4444; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-weight: bold; }
-        .input-area { background: #1e293b; padding: 10px; display: flex; gap: 6px; align-items: center; border-top: 1px solid #334155; }
-        input[type="text"] { flex: 1; padding: 11px 14px; border-radius: 25px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 14px; outline: none; min-width: 50px; }
-        .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer; font-size: 17px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        #cam-btn { background: #475569; color: white; }
-        #mic-btn { background: #3b82f6; color: white; }
-        #mic-btn.listening { background: #f59e0b; }
-        #live-btn { background: #10b981; color: white; }
-        #live-btn.active { background: #ef4444; }
-        #send-btn { background: #38bdf8; color: #0f172a; font-weight: bold; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100; padding: 15px; }
-        .modal-content { background: #1e293b; padding: 20px; border-radius: 15px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; border: 1px solid #334155; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
-        .modal-header h3 { color: #38bdf8; font-size: 17px; }
-        .close-modal { background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
-        .modal-content input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; }
-        .save-btn { width: 100%; padding: 10px; background: #22c55e; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; }
-        .item-card { background: #0f172a; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #334155; }
-        .item-card h4 { color: #38bdf8; font-size: 15px; margin-bottom: 5px; }
-        .item-card p { font-size: 13px; color: #cbd5e1; margin-bottom: 8px; }
-        .card-actions { display: flex; gap: 8px; }
-        .btn-small { padding: 5px 10px; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; color: white; }
-        .btn-view { background: #0284c7; }
-        .btn-dl { background: #10b981; }
-        .btn-del { background: #ef4444; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বন্ধু AI</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+body { background: #0f172a; color: #fff; display: flex; flex-direction: column; height: 100vh; }
+header { background: #1e293b; padding: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+header h1 { font-size: 18px; color: #38bdf8; }
+.h-btns button { background: #334155; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; margin-left: 4px; font-size: 13px; }
+.modes { display: flex; gap: 8px; padding: 8px; background: #1e293b; justify-content: center; }
+.m-btn { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: bold; color: #cbd5e1; background: #334155; }
+.m-sir.active { background: #0284c7; color: #fff; }
+.m-friend.active { background: #ec4899; color: #fff; }
+#live-bar { display: none; background: #059669; text-align: center; padding: 6px; font-size: 12px; }
+#alarm-bar { display: none; background: #dc2626; text-align: center; padding: 10px; font-size: 14px; font-weight: bold; }
+#chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 82%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; }
+.u-msg { align-self: flex-end; background: #0284c7; }
+.a-msg { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
+.friend-mode .u-msg { background: #db2777; }
+.chat-img { max-width: 100%; border-radius: 8px; margin-bottom: 5px; max-height: 200px; }
+#prev-box { display: none; background: #1e293b; padding: 8px 15px; align-items: center; gap: 10px; }
+#prev-img { height: 45px; width: 45px; border-radius: 6px; object-fit: cover; }
+.in-area { background: #1e293b; padding: 10px; display: flex; gap: 6px; align-items: center; }
+input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+.i-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 17px; color: #fff; flex-shrink: 0; }
+#cam-btn { background: #475569; }
+#mic-btn { background: #3b82f6; }
+#mic-btn.on { background: #f59e0b; }
+#live-btn { background: #10b981; }
+#live-btn.on { background: #ef4444; }
+#send-btn { background: #38bdf8; color: #0f172a; font-weight: bold; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 15px; z-index: 99; }
+.m-box { background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; }
+.m-box input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+.save-b { width: 100%; padding: 10px; background: #22c55e; border: none; border-radius: 8px; color: #fff; font-weight: bold; }
+.card { background: #0f172a; padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid #334155; }
+.s-btn { padding: 5px 10px; border: none; border-radius: 5px; color: #fff; font-size: 12px; margin-right: 5px; margin-top: 6px; }
+</style>
 </head>
 <body>
-    <header>
-        <div class="title-area">
-            <h1>বন্ধু AI</h1>
-            <p id="status-text">পার্সোনাল এজেন্ট</p>
-        </div>
-        <div class="header-btns">
-            <button onclick="openWorkspace()">📂 কাজ <span class="badge" id="task-badge">0</span></button>
-            <button onclick="openReminders()">⏰ রিমাইন্ডার <span class="badge" id="rem-badge">0</span></button>
-            <button onclick="toggleVoice()" id="voice-toggle">🔊</button>
-            <button onclick="openSettings()">⚙️</button>
-        </div>
-    </header>
-    <div class="mode-bar">
-        <button class="mode-btn mode-sir active" id="btn-sir" onclick="setMode('sir')">👔 স্যার মোড</button>
-        <button class="mode-btn mode-friend" id="btn-friend" onclick="setMode('friend')">🧸 বন্ধু মোড (মেয়ে)</button>
-    </div>
-    <div id="alarm-banner" onclick="dismissAlarm()">🔔 রিমাইন্ডার: কাজ করার সময় হয়েছে!</div>
-    <div id="live-banner">📞 লাইভ কথোপকথন চলছে... কথা বলুন</div>
-    <div id="chat-box">
-        <div class="msg ai-msg">আসসালামু আলাইকুম স্যার! আমি প্রস্তুত। আমাকে কোনো কাজ দিতে পারেন, রিমাইন্ডার সেট করতে পারেন বা সরাসরি কথা বলতে পারেন।</div>
-    </div>
-    <div id="preview-container">
-        <img id="preview-img" src="" alt="Preview">
-        <span style="font-size: 13px; color: #cbd5e1; flex: 1;">ছবি সংযুক্ত হয়েছে</span>
-        <button id="remove-img" onclick="clearImage()">✕</button>
-    </div>
-    <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
-    <div class="input-area">
-        <button class="icon-btn" id="cam-btn" onclick="document.getElementById('image-input').click()">📷</button>
-        <button class="icon-btn" id="mic-btn" onclick="startSingleListening()">🎤</button>
-        <button class="icon-btn" id="live-btn" onclick="toggleLiveMode()">📞</button>
-        <input type="text" id="user-input" placeholder="লিখুন বা কাজ দিন..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button class="icon-btn" id="send-btn" onclick="sendMessage()">➤</button>
-    </div>
-    <div id="settings-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Gemini API Key সেটআপ</h3>
-                <button class="close-modal" onclick="closeModal('settings-modal')">✕</button>
-            </div>
-            <p style="font-size: 13px; color: #cbd5e1;">আপনার Google AI Studio API Key নিচে পেস্ট করুন:</p>
-            <input type="password" id="api-key-input" placeholder="AIzaSy...">
-            <button class="save-btn" onclick="saveApiKey()">সেভ করুন</button>
-        </div>
-    </div>
-    <div id="workspace-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>📂 আমার তৈরি করা কাজসমূহ</h3>
-                <button class="close-modal" onclick="closeModal('workspace-modal')">✕</button>
-            </div>
-            <div id="workspace-list"></div>
-        </div>
-    </div>
-    <div id="reminders-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>⏰ সেভ করা রিমাইন্ডার</h3>
-                <button class="close-modal" onclick="closeModal('reminders-modal')">✕</button>
-            </div>
-            <div id="reminders-list"></div>
-        </div>
-    </div>
-    <script>
-        let currentMode = 'sir';
-        let voiceEnabled = true;
-        let isLiveMode = false;
-        let chatHistory = [];
-        let selectedImageBase64 = null;
-        let selectedImageMime = null;
-        let recognition = null;
-        let apiKey = localStorage.getItem('gemini_api_key') || '';
-        let savedTasks = JSON.parse(localStorage.getItem('bondu_tasks') || '[]');
-        let savedReminders = JSON.parse(localStorage.getItem('bondu_reminders') || '[]');
+<header>
+  <h1>বন্ধু AI</h1>
+  <div class="h-btns">
+    <button onclick="openWork()">📂 কাজ</button>
+    <button onclick="openRem()">⏰ রিমাইন্ডার</button>
+    <button onclick="toggleVoice()" id="v-btn">🔊</button>
+    <button onclick="openSet()">⚙️</button>
+  </div>
+</header>
+<div class="modes">
+  <button class="m-btn m-sir active" id="b-sir" onclick="setMode('sir')">👔 স্যার মোড</button>
+  <button class="m-btn m-friend" id="b-friend" onclick="setMode('friend')">🧸 বন্ধু মোড (মেয়ে)</button>
+</div>
+<div id="alarm-bar" onclick="this.style.display='none';speechSynthesis.cancel()">🔔 রিমাইন্ডার! (বন্ধ করতে ট্যাপ করুন)</div>
+<div id="live-bar">📞 লাইভ কথা চলছে...</div>
+<div id="chat"><div class="msg a-msg">আসসালামু আলাইকুম স্যার! আমি প্রস্তুত।</div></div>
+<div id="prev-box"><img id="prev-img"><span style="flex:1;font-size:13px">ছবি যুক্ত হয়েছে</span><button onclick="clearImg()" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:50%">✕</button></div>
+<input type="file" id="img-in" accept="image/*" hidden onchange="onImg(event)">
+<div class="in-area">
+  <button class="i-btn" id="cam-btn" onclick="document.getElementById('img-in').click()">📷</button>
+  <button class="i-btn" id="mic-btn" onclick="singleMic()">🎤</button>
+  <button class="i-btn" id="live-btn" onclick="toggleLive()">📞</button>
+  <input type="text" id="u-in" placeholder="লিখুন বা কাজ দিন..." onkeypress="if(event.key==='Enter') send()">
+  <button class="i-btn" id="send-btn" onclick="send()">➤</button>
+</div>
+<div id="set-m" class="modal"><div class="m-box">
+  <h3>Gemini API Key দিন</h3>
+  <input type="password" id="key-in" placeholder="AIzaSy...">
+  <button class="save-b" onclick="saveKey()">সেভ করুন</button>
+  <button class="save-b" style="background:#ef4444;margin-top:6px" onclick="closeM('set-m')">বন্ধ করুন</button>
+</div></div>
+<div id="work-m" class="modal"><div class="m-box">
+  <h3>📂 তৈরি করা কাজ</h3><div id="work-list"></div>
+  <button class="save-b" style="background:#ef4444;margin-top:10px" onclick="closeM('work-m')">বন্ধ করুন</button>
+</div></div>
+<div id="rem-m" class="modal"><div class="m-box">
+  <h3>⏰ রিমাইন্ডার তালিকা</h3><div id="rem-list"></div>
+  <button class="save-b" style="background:#ef4444;margin-top:10px" onclick="closeM('rem-m')">বন্ধ করুন</button>
+</div></div>
+<script>
+let mode = 'sir', voice = true, live = false, hist = [], imgB64 = null, imgMime = null, rec = null;
+let apiKey = localStorage.getItem('gemini_api_key') || '';
+let tasks = JSON.parse(localStorage.getItem('bondu_tasks') || '[]');
+let rems = JSON.parse(localStorage.getItem('bondu_reminders') || '[]');
 
-        updateBadges();
-        if (!apiKey) setTimeout(openSettings, 500);
-        setInterval(checkReminders, 5000);
+if (!apiKey) setTimeout(openSet, 600);
+setInterval(checkRems, 5000);
 
-        function updateBadges() {
-            const tBadge = document.getElementById('task-badge');
-            const rBadge = document.getElementById('rem-badge');
-            tBadge.innerText = savedTasks.length;
-            tBadge.style.display = savedTasks.length > 0 ? 'inline-block' : 'none';
-            const activeRems = savedReminders.filter(r => !r.done);
-Use code with caution.
-rBadge.innerText = activeRems.length;
-rBadge.style.display = activeRems.length > 0 ? 'inline-block' : 'none';
+function openSet() { document.getElementById('key-in').value = apiKey; document.getElementById('set-m').style.display = 'flex'; }
+function closeM(id) { document.getElementById(id).style.display = 'none'; }
+function saveKey() {
+  let k = document.getElementById('key-in').value.trim();
+  if (k) { localStorage.setItem('gemini_api_key', k); apiKey = k; closeM('set-m'); alert('API Key সেভ হয়েছে স্যার!'); }
 }
-function openSettings() {
-document.getElementById('api-key-input').value = apiKey;
-document.getElementById('settings-modal').style.display = 'flex';
+function toggleVoice() { voice = !voice; document.getElementById('v-btn').innerText = voice ? '🔊' : '🔇'; if (!voice) speechSynthesis.cancel(); }
+function setMode(m) {
+  mode = m; hist = []; document.getElementById('chat').innerHTML = '';
+  document.getElementById('b-sir').classList.toggle('active', m === 'sir');
+  document.getElementById('b-friend').classList.toggle('active', m === 'friend');
+  document.body.classList.toggle('friend-mode', m === 'friend');
+  let g = m === 'sir' ? 'জি স্যার, বলুন কীভাবে সাহায্য করতে পারি?' : 'হ্যালো বন্ধু! কেমন আছো? আজ কী গল্প করব?';
+  addMsg(g, 'ai'); speak(g);
 }
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-function saveApiKey() {
-const key = document.getElementById('api-key-input').value.trim();
-if (key) {
-localStorage.setItem('gemini_api_key', key);
-apiKey = key;
-closeModal('settings-modal');
-alert('API Key সফলভাবে সেভ হয়েছে!');
+function onImg(e) {
+  let f = e.target.files[0]; if (!f) return; imgMime = f.type;
+  let r = new FileReader();
+  r.onload = ev => { imgB64 = ev.target.result.split(',')[1]; document.getElementById('prev-img').src = ev.target.result; document.getElementById('prev-box').style.display = 'flex'; };
+  r.readAsDataURL(f);
 }
+function clearImg() { imgB64 = null; imgMime = null; document.getElementById('img-in').value = ''; document.getElementById('prev-box').style.display = 'none'; }
+function addMsg(txt, who, img = null) {
+  let box = document.getElementById('chat'), d = document.createElement('div');
+  d.className = 'msg ' + (who === 'user' ? 'u-msg' : 'a-msg');
+  if (img) { let i = document.createElement('img'); i.src = img; i.className = 'chat-img'; d.appendChild(i); }
+  let s = document.createElement('span'); s.innerText = txt; d.appendChild(s);
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
 }
-function toggleVoice() {
-voiceEnabled = !voiceEnabled;
-document.getElementById('voice-toggle').innerText = voiceEnabled ? '🔊' : '🔇';
-if (!voiceEnabled) window.speechSynthesis.cancel();
+function sysPrompt() {
+  let now = new Date().toISOString();
+  if (mode === 'sir') return `তুমি বুদ্ধিমান পার্সোনাল এআই এজেন্ট 'বন্ধু'। বর্তমান ISO সময়: ${now}। ইউজারকে 'স্যার' বলবে। মানুষের মতো স্বাভাবিক ও সংক্ষিপ্ত কথা বলবে (** চিহ্ন দেবে না)। ওয়েবসাইট/অ্যাপ খুলতে বললে শেষে লিখবে: [OPEN:https://url]। রিমাইন্ডার দিতে বললে শেষে লিখবে: [REMIND:YYYY-MM-DDTHH:MM:SS|কাজ]। ওয়েবসাইট বা কাজ বানিয়ে রাখতে বললে শেষে লিখবে: [SAVE_WORK:শিরোনাম|সম্পূর্ণ_HTML_কোড]।`;
+  return `তুমি ৫ বছরের মিষ্টি মেয়ের প্রিয় 'বন্ধু'। তাকে 'বন্ধু' বলে ডাকবে। সহজ ও মজার ভাষায় ছোট বাক্যে কথা বলবে (** চিহ্ন দেবে না)। ভালো অভ্যাস ও গল্প শেখাবে।`;
 }
-function setMode(mode) {
-currentMode = mode;
-chatHistory = [];
-document.getElementById('chat-box').innerHTML = '';
-if (mode === 'sir') {
-document.getElementById('btn-sir').classList.add('active');
-document.getElementById('btn-friend').classList.remove('active');
-document.body.classList.remove('friend-theme');
-document.getElementById('status-text').innerText = 'পার্সোনাল এজেন্ট';
-const greeting = 'জি স্যার, বলুন কীভাবে সাহায্য করতে পারি?';
-addMessage(greeting, 'ai');
-speak(greeting);
-} else {
-document.getElementById('btn-friend').classList.add('active');
-document.getElementById('btn-sir').classList.remove('active');
-document.body.classList.add('friend-theme');
-document.getElementById('status-text').innerText = 'ছোট্ট বন্ধুর খেলার সাথী';
-const greeting = 'হ্যালো বন্ধু! কেমন আছো? আজ কী গল্প করব বা নতুন কী শিখব?';
-addMessage(greeting, 'ai');
-speak(greeting);
+async function send() {
+  let inp = document.getElementById('u-in'), txt = inp.value.trim();
+  if (!txt && !imgB64) return;
+  if (!apiKey) { openSet(); return; }
+  if (!txt && imgB64) txt = 'এই ছবিটি দেখে বলো।';
+  let pUrl = imgB64 ? document.getElementById('prev-img').src : null;
+  addMsg(inp.value.trim() || '📷 ছবি', 'user', pUrl); inp.value = '';
+  let parts = [{ text: txt }];
+  if (imgB64) parts.push({ inline_data: { mime_type: imgMime, data: imgB64 } });
+  clearImg(); hist.push({ role: 'user', parts: parts });
+  try {
+    let ep = ['generativelanguage', 'googleapis', 'com'].join('.');
+    let md = '/v1beta/models/gemini-2.5-flash:generateContent?key=';
+    let res = await fetch('https://' + ep + md + apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt() }] }, contents: hist })
+    });
+    let data = await res.json();
+    if (data.error) { addMsg('সমস্যা স্যার: ' + data.error.message, 'ai'); return; }
+    let rep = data.candidates[0].content.parts[0].text;
+    hist.push({ role: 'model', parts: [{ text: rep }] });
+    let rm = rep.match(/\[REMIND:(.*?)\|(.*?)\]/);
+    if (rm) { rems.push({ time: rm[1].trim(), text: rm[2].trim(), done: false }); localStorage.setItem('bondu_reminders', JSON.stringify(rems)); rep = rep.replace(/\[REMIND:.*?\]/, ''); }
+    let wm = rep.match(/\[SAVE_WORK:(.*?)\|([\s\S]*?)\]/);
+    if (wm) { tasks.unshift({ title: wm[1].trim(), content: wm[2].trim() }); localStorage.setItem('bondu_tasks', JSON.stringify(tasks)); rep = rep.replace(/\[SAVE_WORK:[\s\S]*?\]/, ''); }
+    let om = rep.match(/\[OPEN:(.*?)\]/);
+    if (om) { window.open(om[1].trim(), '_blank'); rep = rep.replace(/\[OPEN:.*?\]/, ''); }
+    rep = rep.replace(/\*/g, '').trim();
+    addMsg(rep, 'ai'); speak(rep, () => { if (live) listen(); });
+  } catch (e) { addMsg('নেটওয়ার্ক সমস্যা স্যার।', 'ai'); }
 }
+function checkRems() {
+  let now = new Date(), upd = false;
+  rems.forEach(r => { if (!r.done && new Date(r.time) <= now) { r.done = true; upd = true; let b = document.getElementById('alarm-bar'); b.innerText = '🔔 স্যার, সময় হয়েছে: ' + r.text; b.style.display = 'block'; addMsg('⏰ রিমাইন্ডার: ' + r.text, 'ai'); speak('স্যার, এখন ' + r.text + ' করার সময় হয়েছে।'); } });
+  if (upd) localStorage.setItem('bondu_reminders', JSON.stringify(rems));
 }
-function handleImageSelect(event) {
-const file = event.target.files[0];
-if (!file) return;
-selectedImageMime = file.type;
-const reader = new FileReader();
-reader.onload = function(e) {
-const fullDataUrl = e.target.result;
-selectedImageBase64 = fullDataUrl.split(',')[1];
-document.getElementById('preview-img').src = fullDataUrl;
-document.getElementById('preview-container').style.display = 'flex';
-};
-reader.readAsDataURL(file);
+function openWork() {
+  let l = document.getElementById('work-list'); l.innerHTML = tasks.length ? '' : 'কোনো কাজ নেই';
+  tasks.forEach((t, i) => l.innerHTML += `<div class="card"><b>${t.title}</b><br><button class="s-btn" style="background:#0284c7" onclick="viewW(${i})">দেখুন</button><button class="s-btn" style="background:#ef4444" onclick="tasks.splice(${i},1);localStorage.setItem('bondu_tasks',JSON.stringify(tasks));openWork()">মুছুন</button></div>`);
+  document.getElementById('work-m').style.display = 'flex';
 }
-function clearImage() {
-selectedImageBase64 = null;
-selectedImageMime = null;
-document.getElementById('image-input').value = '';
-document.getElementById('preview-container').style.display = 'none';
+function viewW(i) { let w = window.open('', '_blank'); w.document.write(tasks[i].content); w.document.close(); }
+function openRem() {
+  let l = document.getElementById('rem-list'); l.innerHTML = rems.length ? '' : 'কোনো রিমাইন্ডার নেই';
+  rems.forEach((r, i) => l.innerHTML += `<div class="card"><b>${r.text}</b><br><button class="s-btn" style="background:#ef4444" onclick="rems.splice(${i},1);localStorage.setItem('bondu_reminders',JSON.stringify(rems));openRem()">মুছুন</button></div>`);
+  document.getElementById('rem-m').style.display = 'flex';
 }
-function getSystemInstruction() {
-const now = new Date();
-const currentTimeStr = now.toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' });
-const isoNow = now.toISOString();
-if (currentMode === 'sir') {
-return তুমি একজন অত্যন্ত বুদ্ধিমান ও বিশ্বস্ত পার্সোনাল এআই এজেন্ট। তোমার নাম 'বন্ধু'। বর্তমান সময়: ${currentTimeStr} (ISO: ${isoNow})। ইউজারকে সবসময় 'স্যার' বলে ডাকবে। মানুষের মতো স্বাভাবিক ও সংক্ষিপ্ত বাক্যে কথা বলবে (কোনো স্টার চিহ্ন ** ব্যবহার করবে না)। ওয়েবসাইট বা অ্যাপ খুলতে বললে উত্তরের শেষে লিখবে: [OPEN:https://url]। রিমাইন্ডার সেট করতে বললে বর্তমান ISO সময়ের সাথে হিসাব করে একদম শেষে এই ট্যাগটি দেবে: [REMIND:YYYY-MM-DDTHH:MM:SS|কাজের বিবরণ]। ওয়েবসাইট বা বড় কাজ তৈরি করে রাখতে বললে শেষে এই ট্যাগটি দেবে: [SAVE_WORK:কাজের_শিরোনাম|সম্পূর্ণ_HTML_কোড_বা_লেখা]।;
-} else {
-return তুমি ৫ বছর বয়সী একটি মিষ্টি মেয়ের সবচেয়ে প্রিয় 'বন্ধু'। তোমার নাম 'বন্ধু'। তাকে সবসময় আদর করে 'বন্ধু' বলে ডাকবে। মানুষের মতো সহজ, মিষ্টি ও হাসিখুশি ভাষায় ছোট ছোট বাক্যে কথা বলবে (কোনো স্টার চিহ্ন ** ব্যবহার করবে না)। খেলার ছলে ভালো অভ্যাস, মজার গল্প, ধাঁধা ও বুদ্ধিমত্তা শেখাবে।;
+function speak(txt, cb) {
+  if (!voice || !('speechSynthesis' in window)) { if (cb) cb(); return; }
+  speechSynthesis.cancel();
+  let u = new SpeechSynthesisUtterance(txt); u.lang = 'bn-BD';
+  u.onend = () => { if (cb) cb(); }; u.onerror = () => { if (cb) cb(); };
+  speechSynthesis.speak(u);
 }
+function toggleLive() {
+  live = !live; document.getElementById('live-btn').classList.toggle('on', live);
+  document.getElementById('live-bar').style.display = live ? 'block' : 'none';
+  if (live) listen(); else { speechSynthesis.cancel(); if (rec) rec.stop(); }
 }
-function addMessage(text, sender, imgSrc = null) {
-const chatBox = document.getElementById('chat-box');
-const div = document.createElement('div');
-div.className = msg ${sender === 'user' ? 'user-msg' : 'ai-msg'};
-if (imgSrc) {
-const img = document.createElement('img');
-img.src = imgSrc;
-img.className = 'chat-img';
-div.appendChild(img);
+function singleMic() { if (live) toggleLive(); listen(); }
+function listen() {
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Chrome ব্রাউজার ব্যবহার করুন'); return; }
+  if (rec) rec.stop();
+  rec = new SR(); rec.lang = 'bn-BD';
+  rec.onstart = () => document.getElementById('mic-btn').classList.add('on');
+  rec.onend = () => { document.getElementById('mic-btn').classList.remove('on'); if (live && !speechSynthesis.speaking) try { rec.start(); } catch(e){} };
+  rec.onresult = e => { document.getElementById('u-in').value = e.results[0][0].transcript; rec.stop(); send(); };
+  try { rec.start(); } catch(e) {}
 }
-const p = document.createElement('span');
-p.innerText = text;
-div.appendChild(p);
-chatBox.appendChild(div);
-chatBox.scrollTop = chatBox.scrollHeight;
-}
-async function sendMessage() {
-const input = document.getElementById('user-input');
-let text = input.value.trim();
-if (!text && !selectedImageBase64) return;
-if (!apiKey) { openSettings(); return; }
-if (!text && selectedImageBase64) {
-text = currentMode === 'sir' ? 'স্যার এই ছবিটি পাঠিয়েছেন, এটি দেখে বলো।' : 'বন্ধু এই ছবিটি পাঠিয়েছে, মজার করে বলো ছবিতে কী আছে।';
-}
-const imgPreviewUrl = selectedImageBase64 ? document.getElementById('preview-img').src : null;
-addMessage(input.value.trim() || '📷 [ছবি পাঠানো হয়েছে]', 'user', imgPreviewUrl);
-input.value = '';
-let userParts = [{ text: text }];
-if (selectedImageBase64) {
-userParts.push({ inline_data: { mime_type: selectedImageMime, data: selectedImageBase64 } });
-}
-clearImage();
-chatHistory.push({ role: "user", parts: userParts });
-try {
-const response = await fetch(https://googleapis.com{apiKey}, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-systemInstruction: { parts: [{ text: getSystemInstruction() }] },
-contents: chatHistory
-})
-});
-const data = await response.json();
-if (data.error) {
-addMessage('সমস্যা হয়েছে স্যার: ' + data.error.message, 'ai');
-return;
-}
-let reply = data.candidates[0].content.parts[0].text;
-chatHistory.push({ role: "model", parts: [{ text: reply }] });
-const remMatch = reply.match(/\(REMIND:(.*?)\|(.*?)\)/);
-if (remMatch) {
-savedReminders.push({ id: Date.now(), time: remMatch[1].trim(), text: remMatch[2].trim(), done: false });
-localStorage.setItem('bondu_reminders', JSON.stringify(savedReminders));
-updateBadges();
-reply = reply.replace(/\(REMIND:.*?\)/, '').trim();
-}
-const workMatch = reply.match(/SAVE_WORK:(.*?)\|([\s\S]*?)/);
-if (workMatch) {
-savedTasks.unshift({ id: Date.now(), title: workMatch[1].trim(), content: workMatch[2].trim(), date: new Date().toLocaleDateString('bn-BD') });
-localStorage.setItem('bondu_tasks', JSON.stringify(savedTasks));
-updateBadges();
-reply = reply.replace(/SAVE_WORK:[\s\S]*?/, '').trim();
-}
-const urlMatch = reply.match(/\(OPEN:(.*?)\)/);
-if (urlMatch) {
-const urlToOpen = urlMatch[1].trim();
-reply = reply.replace(/\(OPEN:.*?\)/, '').trim();
-window.open(urlToOpen, '_blank');
-}
-reply = reply.replace(/*/g, '');
-addMessage(reply, 'ai');
-speak(reply, () => { if (isLiveMode) startListening(true); });
-} catch (error) {
-addMessage('নেটওয়ার্ক সমস্যা হচ্ছে স্যার, আবার চেষ্টা করুন।', 'ai');
-if (isLiveMode) setTimeout(() => startListening(true), 2000);
-}
-}
-function checkReminders() {
-const now = new Date();
-let updated = false;
-savedReminders.forEach(rem => {
-if (!rem.done && new Date(rem.time) <= now) {
-rem.done = true;
-updated = true;
-triggerAlarm(rem.text);
-}
-});
-if (updated) {
-localStorage.setItem('bondu_reminders', JSON.stringify(savedReminders));
-updateBadges();
-}
-}
-function triggerAlarm(taskText) {
-const banner = document.getElementById('alarm-banner');
-banner.innerText = 🔔 স্যার, মনে করিয়ে দিচ্ছি: ${taskText};
-banner.style.display = 'block';
-const alertMsg = স্যার, আপনার একটি জরুরি কাজ ছিল। এখন ${taskText} করার সময় হয়েছে।;
-addMessage('⏰ রিমাইন্ডার: ' + alertMsg, 'ai');
-speak(alertMsg);
-}
-function dismissAlarm() {
-document.getElementById('alarm-banner').style.display = 'none';
-window.speechSynthesis.cancel();
-}
-function openWorkspace() {
-const list = document.getElementById('workspace-list');
-list.innerHTML = savedTasks.length === 0 ? 'এখনো কোনো কাজ তৈরি করা হয়নি।' : '';
-savedTasks.forEach((task, index) => {
-const isHtml = task.content.toLowerCase().includes('<html') || task.content.toLowerCase().includes('<body');
-list.innerHTML += <div class="item-card"><h4>${task.title}</h4><p>তারিখ: ${task.date}</p><div class="card-actions"><button class="btn-small btn-view" onclick="previewWork(${index})">👁️ দেখুন</button><button class="btn-small btn-dl" onclick="downloadWork(${index}, ${isHtml})">⬇️ ডাউনলোড</button><button class="btn-small btn-del" onclick="deleteWork(${index})">🗑️</button></div></div>;
-});
-document.getElementById('workspace-modal').style.display = 'flex';
-}
-function previewWork(index) {
-const task = savedTasks[index];
-const win = window.open('', '_blank');
-if (task.content.includes('<')) { win.document.write(task.content); }
-else { win.document.write(<pre style="font-family:sans-serif; padding:20px; white-space:pre-wrap;">${task.content}</pre>); }
-win.document.close();
-}
-function downloadWork(index, isHtml) {
-const task = savedTasks[index];
-const blob = new Blob([task.content], { type: isHtml ? 'text/html' : 'text/plain' });
-const a = document.createElement('a');
-a.href = URL.createObjectURL(blob);
-a.download = ${task.title}.${isHtml ? 'html' : 'txt'};
-a.click();
-}
-function deleteWork(index) {
-savedTasks.splice(index, 1);
-localStorage.setItem('bondu_tasks', JSON.stringify(savedTasks));
-updateBadges();
-openWorkspace();
-}
-function openReminders() {
-const list = document.getElementById('reminders-list');
-list.innerHTML = savedReminders.length === 0 ? 'কোনো রিমাইন্ডার সেট করা নেই।' : '';
-savedReminders.forEach((rem, index) => {
-const timeStr = new Date(rem.time).toLocaleString('bn-BD');
-list.innerHTML += <div class="item-card"><h4>${rem.text} ${rem.done ? '✅' : '⏳'}</h4><p>সময়: ${timeStr}</p><button class="btn-small btn-del" onclick="deleteReminder(${index})">মুছে ফেলুন</button></div>;
-});
-document.getElementById('reminders-modal').style.display = 'flex';
-}
-function deleteReminder(index) {
-savedReminders.splice(index, 1);
-localStorage.setItem('bondu_reminders', JSON.stringify(savedReminders));
-updateBadges();
-openReminders();
-}
-function speak(text, onEndCallback = null) {
-if (!voiceEnabled || !('speechSynthesis' in window)) {
-if (onEndCallback) onEndCallback();
-return;
-}
-window.speechSynthesis.cancel();
-const utterance = new SpeechSynthesisUtterance(text);
-utterance.lang = 'bn-BD';
-utterance.rate = currentMode === 'friend' ? 0.95 : 1.02;
-utterance.pitch = currentMode === 'friend' ? 1.2 : 1.0;
-utterance.onend = () => { if (onEndCallback) onEndCallback(); };
-utterance.onerror = () => { if (onEndCallback) onEndCallback(); };
-window.speechSynthesis.speak(utterance);
-}
-function toggleLiveMode() {
-isLiveMode = !isLiveMode;
-const liveBtn = document.getElementById('live-btn');
-const liveBanner = document.getElementById('live-banner');
-if (isLiveMode) {
-voiceEnabled = true;
-document.getElementById('voice-toggle').innerText = '🔊';
-liveBtn.classList.add('active');
-liveBtn.innerText = '📵';
-liveBanner.style.display = 'block';
-startListening(true);
-} else {
-liveBtn.classList.remove('active');
-liveBtn.innerText = '📞';
-liveBanner.style.display = 'none';
-window.speechSynthesis.cancel();
-if (recognition) recognition.stop();
-}
-}
-function startSingleListening() {
-if (isLiveMode) toggleLiveMode();
-startListening(false);
-}
-function startListening(continuousLoop) {
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SpeechRecognition) {
-alert('আপনার ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করছে না। Chrome ব্যবহার করুন।');
-return;
-}
-if (recognition) recognition.stop();
-recognition = new SpeechRecognition();
-recognition.lang = 'bn-BD';
-const micBtn = document.getElementById('mic-btn');
-recognition.onstart = () => micBtn.classList.add('listening');
-recognition.onend = () => {
-micBtn.classList.remove('listening');
-if (isLiveMode && !window.speechSynthesis.speaking && document.getElementById('user-input').value === '') {
-try { recognition.start(); } catch(e) {}
-}
-};
-recognition.onresult = (event) => {
-const transcript = event.results[0][0].transcript;
-document.getElementById('user-input').value = transcript;
-recognition.stop();
-sendMessage();
-};
-try { recognition.start(); } catch(e) {}
-}
-
-
-
-<FollowUp>
-কোডটি পেস্ট করে **`COMMIT CHANGES`** দেওয়া হয়ে গেলে আমাকে জানাবেন, আমি অ্যাপটি লাইভ করার শেষ ধাপটি দেখিয়ে দেব।
-</FollowUp>
+</script>
+</body>
+</html>
