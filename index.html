@@ -307,3 +307,71 @@ window.send = async function() {
     aiSpan.innerText = fullRep;
     speak(fullRep, () => { if (live) listen(); });
 
+} catch (e) { aiSpan.innerText = 'নেটওয়ার্ক সমস্যা স্যার, আবার চেষ্টা করুন।'; }
+};
+
+function checkRems() {
+  let now = new Date(), upd = false;
+  rems.forEach(r => { if (!r.done && new Date(r.time) <= now) { r.done = true; upd = true; let b = document.getElementById('alarm-bar'); b.innerText = '🔔 স্যার, সময় হয়েছে: ' + r.text; b.style.display = 'block'; addMsg('⏰ রিমাইন্ডার: ' + r.text, 'ai'); speak('স্যার, এখন ' + r.text + ' করার সময় হয়েছে।'); } });
+  if (upd) syncToCloud();
+}
+
+window.openMem = () => {
+  let l = document.getElementById('mem-list'); l.innerHTML = memories.length ? '' : 'এখনো কোনো তথ্য সেভ নেই';
+  memories.forEach((m, i) => l.innerHTML += `<div class="card">${m}<br><button class="s-btn" style="background:#ef4444" onclick="delMem(${i})">মুছুন</button></div>`);
+  document.getElementById('mem-m').style.display = 'flex';
+};
+window.delMem = (i) => { memories.splice(i, 1); syncToCloud(); openMem(); };
+
+window.openWork = () => {
+  let l = document.getElementById('work-list'); l.innerHTML = tasks.length ? '' : 'কোনো কাজ নেই';
+  tasks.forEach((t, i) => l.innerHTML += `<div class="card"><b>${t.title}</b><br><button class="s-btn" style="background:#0284c7" onclick="viewW(${i})">লাইভ দেখুন</button><button class="s-btn" style="background:#ef4444" onclick="delWork(${i})">মুছুন</button></div>`);
+  document.getElementById('work-m').style.display = 'flex';
+};
+window.viewW = (i) => { let w = window.open('', '_blank'); w.document.write(tasks[i].content); w.document.close(); };
+window.delWork = (i) => { tasks.splice(i, 1); syncToCloud(); openWork(); };
+
+window.openRem = () => {
+  let l = document.getElementById('rem-list'); l.innerHTML = rems.length ? '' : 'কোনো রিমাইন্ডার নেই';
+  rems.forEach((r, i) => l.innerHTML += `<div class="card"><b>${r.text}</b><br><button class="s-btn" style="background:#ef4444" onclick="delRem(${i})">মুছুন</button></div>`);
+  document.getElementById('rem-m').style.display = 'flex';
+};
+window.delRem = (i) => { rems.splice(i, 1); syncToCloud(); openRem(); };
+
+function speak(txt, cb) {
+  if (!voice || !('speechSynthesis' in window)) { if (cb) cb(); return; }
+  speechSynthesis.cancel();
+  let u = new SpeechSynthesisUtterance(txt);
+  u.lang = 'bn-BD';
+  let voices = speechSynthesis.getVoices().filter(v => v.lang.includes('bn'));
+  if (voiceGender === 'male') {
+    let mVoice = voices.find(v => /male|pradeep|bashkar|man|boy/i.test(v.name));
+    if (mVoice) u.voice = mVoice;
+    u.pitch = 0.85;
+  } else {
+    let fVoice = voices.find(v => /female|tanishaa|nabanita|woman|girl/i.test(v.name));
+    if (fVoice) u.voice = fVoice;
+    u.pitch = 1.25;
+  }
+  u.onend = () => { if (cb) cb(); }; u.onerror = () => { if (cb) cb(); };
+  speechSynthesis.speak(u);
+}
+window.toggleLive = () => {
+  live = !live; document.getElementById('live-btn').classList.toggle('on', live);
+  document.getElementById('live-bar').style.display = live ? 'block' : 'none';
+  if (live) listen(); else { speechSynthesis.cancel(); if (rec) rec.stop(); }
+};
+window.singleMic = () => { if (live) toggleLive(); listen(); };
+function listen() {
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Chrome ব্রাউজার ব্যবহার করুন'); return; }
+  if (rec) rec.stop();
+  rec = new SR(); rec.lang = 'bn-BD';
+  rec.onstart = () => document.getElementById('mic-btn').classList.add('on');
+  rec.onend = () => { document.getElementById('mic-btn').classList.remove('on'); if (live && !speechSynthesis.speaking) try { rec.start(); } catch(e){} };
+  rec.onresult = e => { document.getElementById('u-in').value = e.results[0][0].transcript; rec.stop(); send(); };
+  try { rec.start(); } catch(e) {}
+}
+</script>
+</body>
+</html>
