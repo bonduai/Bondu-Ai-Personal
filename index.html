@@ -10,24 +10,24 @@
 body { background: #0f172a; color: #fff; display: flex; flex-direction: column; height: 100vh; }
 header { background: #1e293b; padding: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
 header h1 { font-size: 18px; color: #38bdf8; }
-.h-btns button { background: #334155; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; margin-left: 4px; font-size: 13px; }
+.h-btns button { background: #334155; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; margin-left: 4px; font-size: 13px; cursor: pointer; }
 .modes { display: flex; gap: 8px; padding: 8px; background: #1e293b; justify-content: center; }
-.m-btn { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: bold; color: #cbd5e1; background: #334155; }
+.m-btn { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: bold; color: #cbd5e1; background: #334155; cursor: pointer; }
 .m-sir.active { background: #0284c7; color: #fff; }
 .m-friend.active { background: #ec4899; color: #fff; }
 #live-bar { display: none; background: #059669; text-align: center; padding: 6px; font-size: 12px; }
-#alarm-bar { display: none; background: #dc2626; text-align: center; padding: 10px; font-size: 14px; font-weight: bold; }
+#alarm-bar { display: none; background: #dc2626; text-align: center; padding: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
 #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-.msg { max-width: 82%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; }
+.msg { max-width: 82%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; word-wrap: break-word; }
 .u-msg { align-self: flex-end; background: #0284c7; }
 .a-msg { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
 .friend-mode .u-msg { background: #db2777; }
-.chat-img { max-width: 100%; border-radius: 8px; margin-bottom: 5px; max-height: 200px; }
+.chat-img { max-width: 100%; border-radius: 8px; margin-bottom: 5px; max-height: 200px; display: block; }
 #prev-box { display: none; background: #1e293b; padding: 8px 15px; align-items: center; gap: 10px; }
 #prev-img { height: 45px; width: 45px; border-radius: 6px; object-fit: cover; }
 .in-area { background: #1e293b; padding: 10px; display: flex; gap: 6px; align-items: center; }
 input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
-.i-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 17px; color: #fff; flex-shrink: 0; }
+.i-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 17px; color: #fff; flex-shrink: 0; cursor: pointer; }
 #cam-btn { background: #475569; }
 #mic-btn { background: #3b82f6; }
 #mic-btn.on { background: #f59e0b; }
@@ -37,9 +37,9 @@ input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px so
 .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 15px; z-index: 99; }
 .m-box { background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; }
 .m-box input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
-.save-b { width: 100%; padding: 10px; background: #22c55e; border: none; border-radius: 8px; color: #fff; font-weight: bold; }
+.save-b { width: 100%; padding: 10px; background: #22c55e; border: none; border-radius: 8px; color: #fff; font-weight: bold; cursor: pointer; }
 .card { background: #0f172a; padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid #334155; }
-.s-btn { padding: 5px 10px; border: none; border-radius: 5px; color: #fff; font-size: 12px; margin-right: 5px; margin-top: 6px; }
+.s-btn { padding: 5px 10px; border: none; border-radius: 5px; color: #fff; font-size: 12px; margin-right: 5px; margin-top: 6px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -58,7 +58,7 @@ input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px so
 </div>
 <div id="alarm-bar" onclick="this.style.display='none';speechSynthesis.cancel()">🔔 রিমাইন্ডার! (বন্ধ করতে ট্যাপ করুন)</div>
 <div id="live-bar">📞 লাইভ কথা চলছে...</div>
-<div id="chat"><div class="msg a-msg">আসসালামু আলাইকুম স্যার! আমি প্রস্তুত।</div></div>
+<div id="chat"><div class="msg a-msg">আসসালামু আলাইকুম স্যার! আমি এখন আরও ফাস্ট এবং প্রস্তুত।</div></div>
 <div id="prev-box"><img id="prev-img"><span style="flex:1;font-size:13px">ছবি যুক্ত হয়েছে</span><button onclick="clearImg()" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:50%">✕</button></div>
 <input type="file" id="img-in" accept="image/*" hidden onchange="onImg(event)">
 <div class="in-area">
@@ -113,49 +113,117 @@ function onImg(e) {
   r.readAsDataURL(f);
 }
 function clearImg() { imgB64 = null; imgMime = null; document.getElementById('img-in').value = ''; document.getElementById('prev-box').style.display = 'none'; }
+
 function addMsg(txt, who, img = null) {
   let box = document.getElementById('chat'), d = document.createElement('div');
   d.className = 'msg ' + (who === 'user' ? 'u-msg' : 'a-msg');
   if (img) { let i = document.createElement('img'); i.src = img; i.className = 'chat-img'; d.appendChild(i); }
   let s = document.createElement('span'); s.innerText = txt; d.appendChild(s);
   box.appendChild(d); box.scrollTop = box.scrollHeight;
+  return s;
 }
+
 function sysPrompt() {
   let now = new Date().toISOString();
-  if (mode === 'sir') return `তুমি বুদ্ধিমান পার্সোনাল এআই এজেন্ট 'বন্ধু'। বর্তমান ISO সময়: ${now}। ইউজারকে 'স্যার' বলবে। মানুষের মতো স্বাভাবিক ও সংক্ষিপ্ত কথা বলবে (** চিহ্ন দেবে না)। ওয়েবসাইট/অ্যাপ খুলতে বললে শেষে লিখবে: [OPEN:https://url]। রিমাইন্ডার দিতে বললে শেষে লিখবে: [REMIND:YYYY-MM-DDTHH:MM:SS|কাজ]। ওয়েবসাইট বা কাজ বানিয়ে রাখতে বললে শেষে লিখবে: [SAVE_WORK:শিরোনাম|সম্পূর্ণ_HTML_কোড]।`;
-  return `তুমি ৫ বছরের মিষ্টি মেয়ের প্রিয় 'বন্ধু'। তাকে 'বন্ধু' বলে ডাকবে। সহজ ও মজার ভাষায় ছোট বাক্যে কথা বলবে (** চিহ্ন দেবে না)। ভালো অভ্যাস ও গল্প শেখাবে।`;
+  if (mode === 'sir') return `তুমি বুদ্ধিমান পার্সোনাল এআই এজেন্ট 'বন্ধু'। বর্তমান ISO সময়: ${now}। ইউজারকে 'স্যার' বলবে। মানুষের মতো স্বাভাবিক ও সংক্ষিপ্ত কথা বলবে (** চিহ্ন দেবে না)। Upwork/Freelancing কাজ, দৈনন্দিন ও ভবিষ্যৎ পরিকল্পনায় সাহায্য করবে। ওয়েবসাইট/অ্যাপ খুলতে বললে শেষে লিখবে: [OPEN:https://url]। রিমাইন্ডার দিতে বললে শেষে লিখবে: [REMIND:YYYY-MM-DDTHH:MM:SS|কাজ]। ওয়েবসাইট বা কাজ বানিয়ে রাখতে বললে শেষে লিখবে: [SAVE_WORK:শিরোনাম|সম্পূর্ণ_HTML_কোড]।`;
+  return `তুমি ছোট বাচ্চাদের প্রিয় ও স্নেহশীল 'বন্ধু'। তাকে 'বন্ধু' বলে ডাকবে। সহজ, সুন্দর ও মজার ভাষায় ছোট বাক্যে কথা বলবে (** চিহ্ন দেবে না)। ভালো অভ্যাস, নৈতিক শিক্ষা ও সঠিক পথে চলার ভালো উপদেশ দেবে।`;
 }
+
+async function fetchStream(modelName, payload) {
+  let ep = ['generativelanguage', 'googleapis', 'com'].join('.');
+  let url = `https://${ep}/v1beta/models/${modelName}:streamGenerateContent?alt=sse&key=${apiKey}`;
+  return await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
+
 async function send() {
   let inp = document.getElementById('u-in'), txt = inp.value.trim();
   if (!txt && !imgB64) return;
   if (!apiKey) { openSet(); return; }
   if (!txt && imgB64) txt = 'এই ছবিটি দেখে বলো।';
+  
   let pUrl = imgB64 ? document.getElementById('prev-img').src : null;
-  addMsg(inp.value.trim() || '📷 ছবি', 'user', pUrl); inp.value = '';
+  addMsg(inp.value.trim() || '📷 ছবি', 'user', pUrl); 
+  inp.value = '';
+  
   let parts = [{ text: txt }];
   if (imgB64) parts.push({ inline_data: { mime_type: imgMime, data: imgB64 } });
-  clearImg(); hist.push({ role: 'user', parts: parts });
+  clearImg(); 
+  
+  hist.push({ role: 'user', parts: parts });
+  if (hist.length > 10) hist = hist.slice(-10);
+
+  let aiSpan = addMsg('...', 'ai');
+  let fullRep = '';
+  let payload = { systemInstruction: { parts: [{ text: sysPrompt() }] }, contents: hist };
+
   try {
-    let ep = ['generativelanguage', 'googleapis', 'com'].join('.');
-    let md = '/v1beta/models/gemini-3.5-flash:generateContent?key=';
-    let res = await fetch('https://' + ep + md + apiKey, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: sysPrompt() }] }, contents: hist })
-    });
-    let data = await res.json();
-    if (data.error) { addMsg('সমস্যা স্যার: ' + data.error.message, 'ai'); return; }
-    let rep = data.candidates[0].content.parts[0].text;
-    hist.push({ role: 'model', parts: [{ text: rep }] });
-    let rm = rep.match(/\[REMIND:(.*?)\|(.*?)\]/);
-    if (rm) { rems.push({ time: rm[1].trim(), text: rm[2].trim(), done: false }); localStorage.setItem('bondu_reminders', JSON.stringify(rems)); rep = rep.replace(/\[REMIND:.*?\]/, ''); }
-    let wm = rep.match(/\[SAVE_WORK:(.*?)\|([\s\S]*?)\]/);
-    if (wm) { tasks.unshift({ title: wm[1].trim(), content: wm[2].trim() }); localStorage.setItem('bondu_tasks', JSON.stringify(tasks)); rep = rep.replace(/\[SAVE_WORK:[\s\S]*?\]/, ''); }
-    let om = rep.match(/\[OPEN:(.*?)\]/);
-    if (om) { window.open(om[1].trim(), '_blank'); rep = rep.replace(/\[OPEN:.*?\]/, ''); }
-    rep = rep.replace(/\*/g, '').trim();
-    addMsg(rep, 'ai'); speak(rep, () => { if (live) listen(); });
-  } catch (e) { addMsg('নেটওয়ার্ক সমস্যা স্যার।', 'ai'); }
+    let res = await fetchStream('gemini-3.5-flash-lite', payload);
+    if (!res.ok && res.status === 429) {
+      res = await fetchStream('gemini-4-hydrogen', payload);
+    }
+    if (!res.ok) {
+      let errData = await res.json();
+      aiSpan.innerText = 'সমস্যা স্যার: ' + (errData.error?.message || 'API লিমিট শেষ');
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    aiSpan.innerText = '';
+    let box = document.getElementById('chat');
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const json = JSON.parse(line.slice(6));
+            const partText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            fullRep += partText;
+            let cleanView = fullRep
+              .replace(/\[SAVE_WORK:[\s\S]*?\]/g, ' [কাজ তৈরি হচ্ছে...] ')
+              .replace(/\[REMIND:.*?\]/g, '')
+              .replace(/\[OPEN:.*?\]/g, '')
+              .replace(/\*/g, '');
+            aiSpan.innerText = cleanView;
+            box.scrollTop = box.scrollHeight;
+          } catch (e) {}
+        }
+      }
+    }
+
+    hist.push({ role: 'model', parts: [{ text: fullRep }] });
+
+    let rm = fullRep.match(/\[REMIND:(.*?)\|(.*?)\]/);
+    if (rm) { rems.push({ time: rm[1].trim(), text: rm[2].trim(), done: false }); localStorage.setItem('bondu_reminders', JSON.stringify(rems)); fullRep = fullRep.replace(/\[REMIND:.*?\]/, ''); }
+
+    let wm = fullRep.match(/\[SAVE_WORK:(.*?)\|([\s\S]*?)\]/);
+    if (wm) { 
+      let title = wm[1].trim(), code = wm[2].trim();
+      tasks.unshift({ title: title, content: code }); 
+      localStorage.setItem('bondu_tasks', JSON.stringify(tasks)); 
+      fullRep = fullRep.replace(/\[SAVE_WORK:[\s\S]*?\]/, `\n✅ "${title}" তৈরি হয়েছে। (📂 কাজ বাটনে দেখুন)`); 
+    }
+
+    let om = fullRep.match(/\[OPEN:(.*?)\]/);
+    if (om) { window.open(om[1].trim(), '_blank'); fullRep = fullRep.replace(/\[OPEN:.*?\]/, ''); }
+
+    fullRep = fullRep.replace(/\*/g, '').trim();
+    aiSpan.innerText = fullRep;
+    speak(fullRep, () => { if (live) listen(); });
+
+  } catch (e) {
+    aiSpan.innerText = 'নেটওয়ার্ক সমস্যা স্যার, আবার চেষ্টা করুন।';
+  }
 }
+
 function checkRems() {
   let now = new Date(), upd = false;
   rems.forEach(r => { if (!r.done && new Date(r.time) <= now) { r.done = true; upd = true; let b = document.getElementById('alarm-bar'); b.innerText = '🔔 স্যার, সময় হয়েছে: ' + r.text; b.style.display = 'block'; addMsg('⏰ রিমাইন্ডার: ' + r.text, 'ai'); speak('স্যার, এখন ' + r.text + ' করার সময় হয়েছে।'); } });
@@ -163,7 +231,7 @@ function checkRems() {
 }
 function openWork() {
   let l = document.getElementById('work-list'); l.innerHTML = tasks.length ? '' : 'কোনো কাজ নেই';
-  tasks.forEach((t, i) => l.innerHTML += `<div class="card"><b>${t.title}</b><br><button class="s-btn" style="background:#0284c7" onclick="viewW(${i})">দেখুন</button><button class="s-btn" style="background:#ef4444" onclick="tasks.splice(${i},1);localStorage.setItem('bondu_tasks',JSON.stringify(tasks));openWork()">মুছুন</button></div>`);
+  tasks.forEach((t, i) => l.innerHTML += `<div class="card"><b>${t.title}</b><br><button class="s-btn" style="background:#0284c7" onclick="viewW(${i})">লাইভ দেখুন</button><button class="s-btn" style="background:#ef4444" onclick="tasks.splice(${i},1);localStorage.setItem('bondu_tasks',JSON.stringify(tasks));openWork()">মুছুন</button></div>`);
   document.getElementById('work-m').style.display = 'flex';
 }
 function viewW(i) { let w = window.open('', '_blank'); w.document.write(tasks[i].content); w.document.close(); }
