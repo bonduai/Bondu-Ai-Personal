@@ -398,7 +398,7 @@ function listen() {
       } else {
         interim += e.results[i][0].transcript;
       }
-    }
+    
     document.getElementById('u-in').value = (window.speechBuffer + interim).trim();
 
     window.silenceTimer = setTimeout(() => {
