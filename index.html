@@ -365,13 +365,39 @@ window.singleMic = () => { if (live) toggleLive(); listen(); };
 function listen() {
   let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Chrome ব্রাউজার ব্যবহার করুন'); return; }
+  
   if (rec) rec.stop();
-  rec = new SR(); rec.lang = 'bn-BD';
+  rec = new SR();
+  rec.lang = 'bn-BD';
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  let waitTimer = null;
+
   rec.onstart = () => document.getElementById('mic-btn').classList.add('on');
-  rec.onend = () => { document.getElementById('mic-btn').classList.remove('on'); if (live && !speechSynthesis.speaking) try { rec.start(); } catch(e){} };
-  rec.onresult = e => { document.getElementById('u-in').value = e.results[0][0].transcript; rec.stop(); send(); };
+  
+  rec.onend = () => {
+    document.getElementById('mic-btn').classList.remove('on');
+    if (live && !speechSynthesis.speaking) {
+      try { rec.start(); } catch(e) {}
+    }
+  };
+
+  rec.onresult = e => {
+    clearTimeout(waitTimer);
+    let currentText = '';
+    for (let i = 0; i < e.results.length; i++) {
+      currentText += e.results[i][0].transcript;
+    }
+    document.getElementById('u-in').value = currentText;
+
+    waitTimer = setTimeout(() => {
+      if (document.getElementById('u-in').value.trim() !== '') {
+        rec.stop();
+        send();
+      }
+    }, 2800);
+  };
+
   try { rec.start(); } catch(e) {}
 }
-</script>
-</body>
-</html>
