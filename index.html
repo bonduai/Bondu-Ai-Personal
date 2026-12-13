@@ -19,10 +19,10 @@ header h1 { font-size: 17px; color: #38bdf8; }
 .m-btn { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: bold; color: #cbd5e1; background: #334155; cursor: pointer; }
 .m-sir.active { background: #0284c7; color: #fff; }
 .m-friend.active { background: #10b981; color: #fff; }
-#live-bar { display: none; background: #059669; text-align: center; padding: 6px; font-size: 12px; }
+#live-bar { display: none; background: #059669; text-align: center; padding: 6px; font-size: 12px; font-weight: bold; }
 #alarm-bar { display: none; background: #dc2626; text-align: center; padding: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
 #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-.msg { max-width: 82%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; word-wrap: break-word; }
+.msg { max-width: 82%; padding: 11px 14px; border-radius: 14px; line-height: 1.5; font-size: 15px; word-wrap: break-word; white-space: pre-wrap; }
 .u-msg { align-self: flex-end; background: #0284c7; }
 .a-msg { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
 .friend-mode .u-msg { background: #059669; }
@@ -41,7 +41,7 @@ input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px so
 .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 15px; z-index: 99; }
 .m-box { background: #1e293b; padding: 20px; border-radius: 14px; width: 100%; max-width: 420px; max-height: 80vh; overflow-y: auto; }
 .m-box input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
-.save-b { width: 100%; padding: 10px; background: #22c55e; border: none; border-radius: 8px; color: #fff; font-weight: bold; cursor: pointer; }
+.save-b { width: 100%; padding: 10px; background: #22c55e; border: none; border-radius: 8px; color: #fff; font-weight: bold; cursor: pointer; margin-top: 6px; }
 .card { background: #0f172a; padding: 10px; border-radius: 8px; margin-top: 8px; border: 1px solid #334155; font-size: 14px; }
 .s-btn { padding: 5px 10px; border: none; border-radius: 5px; color: #fff; font-size: 12px; margin-right: 5px; margin-top: 6px; cursor: pointer; }
 </style>
@@ -51,7 +51,7 @@ input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px so
   <h1>বন্ধু AI</h1>
   <div class="h-btns">
     <button id="auth-btn" onclick="handleAuth()">🔑 লগইন</button>
-    <button id="vg-btn" onclick="toggleVoiceGender()">👨 ছেলে কণ্ঠ</button>
+    <button id="vg-btn" onclick="cycleVoiceProfile()">👨 ছেলে (তরুণ)</button>
     <button onclick="openMem()">🧠 মেমোরি</button>
     <button onclick="openWork()">📂 কাজ</button>
     <button onclick="openRem()">⏰ রিমাইন্ডার</button>
@@ -64,8 +64,8 @@ input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px so
   <button class="m-btn m-friend" id="b-friend" onclick="setMode('friend')">🧸 বন্ধু (বাচ্চাদের জন্য)</button>
 </div>
 <div id="alarm-bar" onclick="this.style.display='none';speechSynthesis.cancel()">🔔 রিমাইন্ডার! (বন্ধ করতে ট্যাপ করুন)</div>
-<div id="live-bar">📞 লাইভ কথা চলছে...</div>
-<div id="chat"><div class="msg a-msg">আসসালামু আলাইকুম স্যার! ওপরে "🔑 লগইন" দিয়ে Gmail যুক্ত করুন এবং পছন্দমতো ছেলে বা মেয়ে কণ্ঠ বেছে নিন।</div></div>
+<div id="live-bar">📞 লাইভ কথা চলছে... (কথা শেষ হলে ২.৫ সেকেন্ড অপেক্ষা করুন)</div>
+<div id="chat"><div class="msg a-msg">আসসালামু আলাইকুম স্যার! ওপরে "🔑 লগইন" দিয়ে Gmail যুক্ত করুন, ⚙️ বাটনে Gemini API Key দিন এবং পছন্দমতো কণ্ঠ বেছে নিন।</div></div>
 <div id="prev-box"><img id="prev-img"><span style="flex:1;font-size:13px">ছবি যুক্ত হয়েছে</span><button onclick="clearImg()" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:50%">✕</button></div>
 <input type="file" id="img-in" accept="image/*" hidden onchange="onImg(event)">
 <div class="in-area">
@@ -76,22 +76,26 @@ input[type="text"] { flex: 1; padding: 11px; border-radius: 22px; border: 1px so
   <button class="i-btn" id="send-btn" onclick="send()">➤</button>
 </div>
 <div id="set-m" class="modal"><div class="m-box">
-  <h3>Gemini API Key দিন</h3>
+  <h3>⚙️ সেটিংস ও API Key</h3>
+  <p style="font-size:12px;color:#94a3b8;margin-top:5px">আপনার Gemini API Key নিচে দিন:</p>
   <input type="password" id="key-in" placeholder="AIzaSy...">
   <button class="save-b" onclick="saveKey()">সেভ করুন</button>
-  <button class="save-b" style="background:#ef4444;margin-top:6px" onclick="closeM('set-m')">বন্ধ করুন</button>
+  <button class="save-b" style="background:#ef4444" onclick="closeM('set-m')">বন্ধ করুন</button>
 </div></div>
 <div id="mem-m" class="modal"><div class="m-box">
-  <h3>🧠 মনে রাখা তথ্য (Long-Term Memory)</h3><div id="mem-list"></div>
-  <button class="save-b" style="background:#ef4444;margin-top:10px" onclick="closeM('mem-m')">বন্ধ করুন</button>
+  <h3>🧠 মনে রাখা তথ্য (Long-Term Memory)</h3>
+  <div id="mem-list"></div>
+  <button class="save-b" style="background:#ef4444" onclick="closeM('mem-m')">বন্ধ করুন</button>
 </div></div>
 <div id="work-m" class="modal"><div class="m-box">
-  <h3>📂 তৈরি করা কাজ</h3><div id="work-list"></div>
-  <button class="save-b" style="background:#ef4444;margin-top:10px" onclick="closeM('work-m')">বন্ধ করুন</button>
+  <h3>📂 তৈরি করা কাজ</h3>
+  <div id="work-list"></div>
+  <button class="save-b" style="background:#ef4444" onclick="closeM('work-m')">বন্ধ করুন</button>
 </div></div>
 <div id="rem-m" class="modal"><div class="m-box">
-  <h3>⏰ রিমাইন্ডার তালিকা</h3><div id="rem-list"></div>
-  <button class="save-b" style="background:#ef4444;margin-top:10px" onclick="closeM('rem-m')">বন্ধ করুন</button>
+  <h3>⏰ রিমাইন্ডার তালিকা</h3>
+  <div id="rem-list"></div>
+  <button class="save-b" style="background:#ef4444" onclick="closeM('rem-m')">বন্ধ করুন</button>
 </div></div>
 <script type="module">
 const gBase = ['www', 'gstatic', 'com'].join('.');
@@ -100,326 +104,564 @@ const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChange
 const { getFirestore, doc, setDoc, onSnapshot } = await import(`https://${gBase}/firebasejs/11.0.1/firebase-firestore.js`);
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBHRtqYvq4OMjtLA9A6Xkjxwl0ZSjOolLo",
-  authDomain: "bondu-ai-73855." + ['firebaseapp', 'com'].join('.'),
+  apiKey: "",
+  authDomain: "https://firebaseapp.com",
   projectId: "bondu-ai-73855",
   storageBucket: "bondu-ai-73855.firebasestorage.app",
-  messagingSenderId: "1088820008071",
-  appId: "1:1088820008071:web:2f9147386d5d298fffd422"
+  messagingSenderId: "",
+  appId: ""
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const provider = new GoogleAuthProvider();
-
-let currentUser = null, unsubCloud = null;
-let mode = 'sir', voice = true, voiceGender = 'male', live = false, hist = [], imgB64 = null, imgMime = null, rec = null;
-let apiKey = localStorage.getItem('gemini_api_key') || '';
-let tasks = JSON.parse(localStorage.getItem('bondu_tasks') || '[]');
-let rems = JSON.parse(localStorage.getItem('bondu_reminders') || '[]');
-let memories = JSON.parse(localStorage.getItem('bondu_memories') || '[]');
-
-if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
-if (!apiKey) setTimeout(openSet, 800);
-setInterval(checkRems, 5000);
-
-window.toggleVoiceGender = () => {
-  voiceGender = voiceGender === 'male' ? 'female' : 'male';
-  let btn = document.getElementById('vg-btn');
-  btn.innerText = voiceGender === 'male' ? '👨 ছেলে কণ্ঠ' : '👩 মেয়ে কণ্ঠ';
-  btn.style.background = voiceGender === 'male' ? '#6366f1' : '#db2777';
-  speak(voiceGender === 'male' ? 'এখন আমি ছেলে কণ্ঠে কথা বলছি।' : 'এখন আমি মেয়ে কণ্ঠে কথা বলছি।');
-};
-
-window.handleAuth = async function() {
-  if (currentUser) {
-    if (confirm(currentUser.email + ' থেকে লগআউট করতে চান?')) await signOut(auth);
-  } else {
-    try { await signInWithPopup(auth, provider); } catch (e) { alert('লগইন সমস্যা: ' + e.message); }
+let auth = null, db = null, currentUser = null;
+try {
+  if (firebaseConfig.apiKey) {
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
   }
+} catch (e) { console.error(e); }
+
+let state = {
+  apiKey: localStorage.getItem('bondu_api_key') || '',
+  mode: 'sir',
+  voiceOn: true,
+  voiceIdx: 0,
+  memories: JSON.parse(localStorage.getItem('bondu_mem') || '[]'),
+  works: JSON.parse(localStorage.getItem('bondu_work') || '[]'),
+  reminders: JSON.parse(localStorage.getItem('bondu_rem') || '[]')
 };
 
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
-  let btn = document.getElementById('auth-btn');
-  if (user) {
-    btn.innerText = '👤 ' + user.displayName.split(' ')[0];
-    btn.classList.add('logged');
-    const userRef = doc(db, 'users', user.uid);
-    if (unsubCloud) unsubCloud();
-    unsubCloud = onSnapshot(userRef, (snap) => {
-      if (snap.exists()) {
-        let d = snap.data();
-        if (d.tasks) tasks = d.tasks;
-        if (d.rems) rems = d.rems;
-        if (d.memories) memories = d.memories;
-        if (d.apiKey && !apiKey) { apiKey = d.apiKey; localStorage.setItem('gemini_api_key', apiKey); }
-      } else { syncToCloud(); }
-    });
-  } else {
-    btn.innerText = '🔑 লগইন';
-    btn.classList.remove('logged');
-    if (unsubCloud) unsubCloud();
-  }
-});
+const voiceProfiles = [
+  { label: "👨 ছেলে (তরুণ)", gender: "male", pitch: 0.95, rate: 0.78 },
+  { label: "👩 মেয়ে (তরুণী)", gender: "female", pitch: 1.25, rate: 0.78 },
+  { label: "👦 ছোট ছেলে/মেয়ে", gender: "child", pitch: 1.55, rate: 0.82 },
+  { label: "👴 বয়স্ক পুরুষ", gender: "male", pitch: 0.72, rate: 0.72 },
+  { label: "👵 বয়স্ক মহিলা", gender: "female", pitch: 0.90, rate: 0.72 }
+];
+
+window.isAiSpeaking = false;
+let pendingImgBase64 = null;
+let pendingImgMime = null;
+let liveActive = false;
+let recognition = null;
+let speechBuffer = "";
+let bufferTimer = null;
 
 async function syncToCloud() {
-  localStorage.setItem('bondu_tasks', JSON.stringify(tasks));
-  localStorage.setItem('bondu_reminders', JSON.stringify(rems));
-  localStorage.setItem('bondu_memories', JSON.stringify(memories));
-  if (currentUser) {
-    try { await setDoc(doc(db, 'users', currentUser.uid), { tasks, rems, memories, apiKey }, { merge: true }); } catch (e) {}
+  localStorage.setItem('bondu_mem', JSON.stringify(state.memories));
+  localStorage.setItem('bondu_work', JSON.stringify(state.works));
+  localStorage.setItem('bondu_rem', JSON.stringify(state.reminders));
+  if (db && currentUser) {
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), {
+        memories: state.memories,
+        works: state.works,
+        reminders: state.reminders,
+        apiKey: state.apiKey
+      }, { merge: true });
+    } catch (e) { console.error(e); }
   }
 }
 
-window.openSet = () => { document.getElementById('key-in').value = apiKey; document.getElementById('set-m').style.display = 'flex'; };
-window.closeM = (id) => { document.getElementById(id).style.display = 'none'; };
-window.saveKey = () => {
-  let k = document.getElementById('key-in').value.trim();
-  if (k) { localStorage.setItem('gemini_api_key', k); apiKey = k; syncToCloud(); closeM('set-m'); alert('API Key সেভ হয়েছে স্যার!'); }
+if (auth) {
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    const btn = document.getElementById('auth-btn');
+    if (user) {
+      btn.textContent = "✅ " + (user.displayName ? user.displayName.split(' ')[0] : "লগইন");
+      btn.classList.add('logged');
+      onSnapshot(doc(db, "users", user.uid), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.memories) state.memories = d.memories;
+          if (d.works) state.works = d.works;
+          if (d.reminders) state.reminders = d.reminders;
+          if (d.apiKey && !state.apiKey) {
+            state.apiKey = d.apiKey;
+            localStorage.setItem('bondu_api_key', d.apiKey);
+          }
+        }
+      });
+    } else {
+      btn.textContent = "🔑 লগইন";
+      btn.classList.remove('logged');
+    }
+  });
+}
+
+window.handleAuth = async () => {
+  if (!auth) {
+    alert("Firebase Config দেওয়া নেই! ⚙️ বাটনে গিয়ে সরাসরি Gemini API Key দিয়ে ব্যবহার শুরু করতে পারেন।");
+    return;
+  }
+  if (currentUser) {
+    if (confirm("লগআউট করতে চান?")) await signOut(auth);
+  } else {
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (e) {
+      alert("লগইন সমস্যা: ব্রাউজারে পপ-আপ এলাউ করুন অথবা Chrome ব্রাউজারে ওপেন করুন।");
+    }
+  }
 };
-window.toggleVoice = () => { voice = !voice; document.getElementById('v-btn').innerText = voice ? '🔊' : '🔇'; if (!voice) speechSynthesis.cancel(); };
+
+window.cycleVoiceProfile = () => {
+  state.voiceIdx = (state.voiceIdx + 1) % voiceProfiles.length;
+  const p = voiceProfiles[state.voiceIdx];
+  document.getElementById('vg-btn').textContent = p.label;
+  speakText("আমার কণ্ঠ পরিবর্তন করা হয়েছে।");
+};
+
+window.toggleVoice = () => {
+  state.voiceOn = !state.voiceOn;
+  document.getElementById('v-btn').textContent = state.voiceOn ? "🔊" : "🔇";
+  if (!state.voiceOn) speechSynthesis.cancel();
+};
+
 window.setMode = (m) => {
-  mode = m; hist = []; document.getElementById('chat').innerHTML = '';
+  state.mode = m;
   document.getElementById('b-sir').classList.toggle('active', m === 'sir');
   document.getElementById('b-friend').classList.toggle('active', m === 'friend');
   document.body.classList.toggle('friend-mode', m === 'friend');
-  let g = m === 'sir' ? 'জি স্যার, বলুন কীভাবে সাহায্য করতে পারি?' : 'হ্যালো বন্ধু! কেমন আছো? আজ আমরা কী শিখব বা কী গল্প করব?';
-  addMsg(g, 'ai'); speak(g);
-};
-window.onImg = (e) => {
-  let f = e.target.files[0]; if (!f) return; imgMime = f.type;
-  let r = new FileReader();
-  r.onload = ev => { imgB64 = ev.target.result.split(',')[1]; document.getElementById('prev-img').src = ev.target.result; document.getElementById('prev-box').style.display = 'flex'; };
-  r.readAsDataURL(f);
-};
-window.clearImg = () => { imgB64 = null; imgMime = null; document.getElementById('img-in').value = ''; document.getElementById('prev-box').style.display = 'none'; };
-
-function addMsg(txt, who, img = null) {
-  let box = document.getElementById('chat'), d = document.createElement('div');
-  d.className = 'msg ' + (who === 'user' ? 'u-msg' : 'a-msg');
-  if (img) { let i = document.createElement('img'); i.src = img; i.className = 'chat-img'; d.appendChild(i); }
-  let s = document.createElement('span'); s.innerText = txt; d.appendChild(s);
-  box.appendChild(d); box.scrollTop = box.scrollHeight;
-  return s;
-}
-
-function sysPrompt() {
-  let now = new Date().toISOString();
-  let memTxt = memories.length ? `\nইউজারের সম্পর্কে মনে রাখা তথ্য: ${memories.join(' | ')}` : '';
-  if (mode === 'sir') return `তুমি বুদ্ধিমান পার্সোনাল এআই এজেন্ট 'বন্ধু'। বর্তমান ISO সময়: ${now}। ইউজারকে 'স্যার' বলবে। মানুষের মতো স্বাভাবিক ও সংক্ষিপ্ত কথা বলবে (** চিহ্ন দেবে না)। Upwork/Freelancing কাজ, দৈনন্দিন রুটিন ও ভবিষ্যৎ পরিকল্পনায় সাহায্য করবে।${memTxt}
-গুরুত্বপূর্ণ কমান্ডসমূহ (প্রয়োজনে উত্তরের শেষে লিখবে):
-1. ইউজার নিজের নাম, পেশা, লক্ষ্য বা কোনো গুরুত্বপূর্ণ তথ্য মনে রাখতে বললে: [REMEMBER:তথ্যটি]
-2. ওয়েবসাইট/অ্যাপ খুলতে বললে: [OPEN:https://url]
-3. রিমাইন্ডার দিতে বললে: [REMIND:YYYY-MM-DDTHH:MM:SS|কাজ]
-4. ওয়েবসাইট বা কাজ বানিয়ে রাখতে বললে: [SAVE_WORK:শিরোনাম|সম্পূর্ণ_HTML_কোড]`;
-  return `তুমি ছোট বাচ্চাদের প্রিয়, বুদ্ধিমান ও স্নেহশীল 'বন্ধু'। তাকে 'বন্ধু' বলে ডাকবে। সহজ, সুন্দর ও মজার ভাষায় ছোট বাক্যে কথা বলবে (** চিহ্ন দেবে না)। বাচ্চাদের ভালো অভ্যাস, পড়াশোনা, নৈতিক শিক্ষা এবং ভবিষ্যতে কোন পথে চলতে হবে সে বিষয়ে ভালো উপদেশ দেবে।${memTxt}`;
-}
-
-async function fetchStream(modelName, payload) {
-  let ep = ['generativelanguage', 'googleapis', 'com'].join('.');
-  let url = `https://${ep}/v1beta/models/${modelName}:streamGenerateContent?alt=sse&key=${apiKey}`;
-  return await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-}
-
-window.send = async function() {
-  let inp = document.getElementById('u-in'), txt = inp.value.trim();
-  if (!txt && !imgB64) return;
-  if (!apiKey) { openSet(); return; }
-  if (!txt && imgB64) txt = 'এই ছবিটি দেখে বলো।';
-  
-  let pUrl = imgB64 ? document.getElementById('prev-img').src : null;
-  addMsg(inp.value.trim() || '📷 ছবি', 'user', pUrl); 
-  inp.value = '';
-  
-  let parts = [{ text: txt }];
-  if (imgB64) parts.push({ inline_data: { mime_type: imgMime, data: imgB64 } });
-  clearImg(); 
-  
-  hist.push({ role: 'user', parts: parts });
-  if (hist.length > 10) hist = hist.slice(-10);
-
-  let aiSpan = addMsg('...', 'ai');
-  let fullRep = '';
-  let payload = { systemInstruction: { parts: [{ text: sysPrompt() }] }, contents: hist };
-
-  try {
-    let res = await fetchStream('gemini-3.5-flash-lite', payload);
-    if (!res.ok && res.status === 429) res = await fetchStream('gemini-4-hydrogen', payload);
-    if (!res.ok) {
-      let errData = await res.json();
-      aiSpan.innerText = 'সমস্যা স্যার: ' + (errData.error?.message || 'API লিমিট শেষ');
-      return;
-    }
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    aiSpan.innerText = '';
-    let box = document.getElementById('chat');
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
-      for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          try {
-            const json = JSON.parse(line.slice(6));
-            const partText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            fullRep += partText;
-            let cleanView = fullRep
-              .replace(/\[SAVE_WORK:[\s\S]*?\]/g, ' [কাজ তৈরি হচ্ছে...] ')
-              .replace(/\[REMIND:.*?\]/g, '')
-              .replace(/\[REMEMBER:.*?\]/g, '')
-              .replace(/\[OPEN:.*?\]/g, '')
-              .replace(/\*/g, '');
-            aiSpan.innerText = cleanView;
-            box.scrollTop = box.scrollHeight;
-          } catch (e) {}
-        }
-      }
-    }
-
-    hist.push({ role: 'model', parts: [{ text: fullRep }] });
-    let needSync = false;
-
-    let memM = fullRep.match(/\[REMEMBER:(.*?)\]/);
-    if (memM) { memories.unshift(memM[1].trim()); needSync = true; fullRep = fullRep.replace(/\[REMEMBER:.*?\]/, ''); }
-
-    let rm = fullRep.match(/\[REMIND:(.*?)\|(.*?)\]/);
-    if (rm) { rems.push({ time: rm[1].trim(), text: rm[2].trim(), done: false }); needSync = true; fullRep = fullRep.replace(/\[REMIND:.*?\]/, ''); }
-
-    let wm = fullRep.match(/\[SAVE_WORK:(.*?)\|([\s\S]*?)\]/);
-    if (wm) { 
-      let title = wm[1].trim(), code = wm[2].trim();
-      tasks.unshift({ title: title, content: code }); needSync = true;
-      fullRep = fullRep.replace(/\[SAVE_WORK:[\s\S]*?\]/, `\n✅ "${title}" তৈরি হয়েছে। (📂 কাজ বাটনে দেখুন)`); 
-    }
-
-    let om = fullRep.match(/\[OPEN:(.*?)\]/);
-    if (om) { window.open(om[1].trim(), '_blank'); fullRep = fullRep.replace(/\[OPEN:.*?\]/, ''); }
-
-    if (needSync) syncToCloud();
-
-    fullRep = fullRep.replace(/\*/g, '').trim();
-    aiSpan.innerText = fullRep;
-    speak(fullRep, () => { if (live) listen(); });
-
-} catch (e) { aiSpan.innerText = 'নেটওয়ার্ক সমস্যা স্যার, আবার চেষ্টা করুন।'; }
+  addMsg(m === 'sir' ? "স্যার মোড চালু হয়েছে। কী আদেশ স্যার?" : "হ্যালো বন্ধু! চলো মজার কিছু শিখি বা গল্প করি!", 'a');
 };
 
-function checkRems() {
-  let now = new Date(), upd = false;
-  rems.forEach(r => { if (!r.done && new Date(r.time) <= now) { r.done = true; upd = true; let b = document.getElementById('alarm-bar'); b.innerText = '🔔 স্যার, সময় হয়েছে: ' + r.text; b.style.display = 'block'; addMsg('⏰ রিমাইন্ডার: ' + r.text, 'ai'); speak('স্যার, এখন ' + r.text + ' করার সময় হয়েছে।'); } });
-  if (upd) syncToCloud();
-}
+window.openSet = () => {
+  document.getElementById('key-in').value = state.apiKey;
+  document.getElementById('set-m').style.display = 'flex';
+};
+
+window.saveKey = () => {
+  const k = document.getElementById('key-in').value.trim();
+  if (!k) return alert("সঠিক API Key দিন!");
+  state.apiKey = k;
+  localStorage.setItem('bondu_api_key', k);
+  syncToCloud();
+  closeM('set-m');
+  addMsg("✅ API Key সেভ হয়েছে! এখন কথা বলুন বা লিখুন।", 'a');
+};
+
+window.closeM = (id) => document.getElementById(id).style.display = 'none';
 
 window.openMem = () => {
-  let l = document.getElementById('mem-list'); l.innerHTML = memories.length ? '' : 'এখনো কোনো তথ্য সেভ নেই';
-  memories.forEach((m, i) => l.innerHTML += `<div class="card">${m}<br><button class="s-btn" style="background:#ef4444" onclick="delMem(${i})">মুছুন</button></div>`);
+  const list = document.getElementById('mem-list');
+  list.innerHTML = state.memories.length ? state.memories.map((m, i) =>
+    `<div class="card">${m}<br><button class="s-btn" style="background:#ef4444" onclick="delMem(${i})">মুছুন</button></div>`
+  ).join('') : '<p style="margin-top:10px;color:#94a3b8">কোনো মেমোরি নেই। আমাকে বলুন "মনে রাখবে..."</p>';
   document.getElementById('mem-m').style.display = 'flex';
 };
-window.delMem = (i) => { memories.splice(i, 1); syncToCloud(); openMem(); };
+window.delMem = (i) => { state.memories.splice(i, 1); syncToCloud(); openMem(); };
 
 window.openWork = () => {
-  let l = document.getElementById('work-list'); l.innerHTML = tasks.length ? '' : 'কোনো কাজ নেই';
-  tasks.forEach((t, i) => l.innerHTML += `<div class="card"><b>${t.title}</b><br><button class="s-btn" style="background:#0284c7" onclick="viewW(${i})">লাইভ দেখুন</button><button class="s-btn" style="background:#ef4444" onclick="delWork(${i})">মুছুন</button></div>`);
+  const list = document.getElementById('work-list');
+  list.innerHTML = state.works.length ? state.works.map((w, i) =>
+    `<div class="card"><b>${w.title}</b><p style="margin-top:4px;font-size:12px;color:#cbd5e1">${w.content.slice(0,100)}...</p><button class="s-btn" style="background:#0284c7" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(w.content)}'));alert('কপি হয়েছে!')">কপি</button><button class="s-btn" style="background:#ef4444" onclick="delWork(${i})">মুছুন</button></div>`
+  ).join('') : '<p style="margin-top:10px;color:#94a3b8">এখনো কোনো কাজ সেভ হয়নি।</p>';
   document.getElementById('work-m').style.display = 'flex';
 };
-window.viewW = (i) => { let w = window.open('', '_blank'); w.document.write(tasks[i].content); w.document.close(); };
-window.delWork = (i) => { tasks.splice(i, 1); syncToCloud(); openWork(); };
+window.delWork = (i) => { state.works.splice(i, 1); syncToCloud(); openWork(); };
 
 window.openRem = () => {
-  let l = document.getElementById('rem-list'); l.innerHTML = rems.length ? '' : 'কোনো রিমাইন্ডার নেই';
-  rems.forEach((r, i) => l.innerHTML += `<div class="card"><b>${r.text}</b><br><button class="s-btn" style="background:#ef4444" onclick="delRem(${i})">মুছুন</button></div>`);
+  const list = document.getElementById('rem-list');
+  list.innerHTML = state.reminders.length ? state.reminders.map((r, i) =>
+    `<div class="card">⏰ <b>${r.time}</b> - ${r.text}<br><button class="s-btn" style="background:#ef4444" onclick="delRem(${i})">মুছুন</button></div>`
+  ).join('') : '<p style="margin-top:10px;color:#94a3b8">কোনো রিমাইন্ডার সেট করা নেই।</p>';
   document.getElementById('rem-m').style.display = 'flex';
 };
-window.delRem = (i) => { rems.splice(i, 1); syncToCloud(); openRem(); };
+window.delRem = (i) => { state.reminders.splice(i, 1); syncToCloud(); openRem(); };
 
-function speak(txt, cb) {
-  if (!voice || !('speechSynthesis' in window)) { if (cb) cb(); return; }
-  speechSynthesis.cancel();
-  let u = new SpeechSynthesisUtterance(txt);
-  u.lang = 'bn-BD';
-  let voices = speechSynthesis.getVoices().filter(v => v.lang.includes('bn'));
-  if (voiceGender === 'male') {
-    let mVoice = voices.find(v => /male|pradeep|bashkar|man|boy/i.test(v.name));
-    if (mVoice) u.voice = mVoice;
-    u.pitch = 0.85;
-  } else {
-    let fVoice = voices.find(v => /female|tanishaa|nabanita|woman|girl/i.test(v.name));
-    if (fVoice) u.voice = fVoice;
-    u.pitch = 1.25;
-    window.isAiSpeaking = true;
-  if (rec) { try { rec.stop(); } catch(e) {} }
-  u.rate = 0.75;
-  u.onend = () => { 
-    setTimeout(() => {
-      window.isAiSpeaking = false;
-      if (cb) cb(); 
-      if (live) { try { rec.start(); } catch(e) {} }
-    }, 1000);
+window.onImg = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImgBase64 = reader.result.split(',')[1];
+    pendingImgMime = file.type;
+    document.getElementById('prev-img').src = reader.result;
+    document.getElementById('prev-box').style.display = 'flex';
   };
-  u.onerror = () => { window.isAiSpeaking = false; if (cb) cb(); };
-  speechSynthesis.speak(u);
-
-}
-window.toggleLive = () => {
-  live = !live; document.getElementById('live-btn').classList.toggle('on', live);
-  document.getElementById('live-bar').style.display = live ? 'block' : 'none';
-  if (live) listen(); else { speechSynthesis.cancel(); if (rec) rec.stop(); }
+  reader.readAsDataURL(file);
 };
-window.singleMic = () => { if (live) toggleLive(); listen(); };
-function listen() {
-  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Chrome ব্রাউজার ব্যবহার করুন'); return; }
-  if (rec) rec.stop();
-  
-  rec = new SR();
-  rec.lang = 'bn-BD';
-  rec.continuous = false;
-  rec.interimResults = true;
 
-  if (!window.speechBuffer) window.speechBuffer = '';
-  if (!window.silenceTimer) window.silenceTimer = null;
+window.clearImg = () => {
+  pendingImgBase64 = null;
+  pendingImgMime = null;
+  document.getElementById('prev-box').style.display = 'none';
+  document.getElementById('img-in').value = '';
+};
 
-  rec.onstart = () => document.getElementById('mic-btn').classList.add('on');
-
-  rec.onresult = e => {
-    if (window.isAiSpeaking) return;
-
-    clearTimeout(window.silenceTimer);
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) {
-        window.speechBuffer += e.results[i][0].transcript + ' ';
-      } else {
-        interim += e.results[i][0].transcript;
-      }
-    
-    document.getElementById('u-in').value = (window.speechBuffer + interim).trim();
-
-    window.silenceTimer = setTimeout(() => {
-      let finalMsg = document.getElementById('u-in').value.trim();
-      if (finalMsg !== '') {
-        window.speechBuffer = '';
-        rec.stop();
-        send();
-      }
-    }, 2500);
-  };
-
-  rec.onend = () => {
-    document.getElementById('mic-btn').classList.remove('on');
-    if (live && !speechSynthesis.speaking) {
-      try { rec.start(); } catch(e) {}
+function speakText(text) {
+  if (!state.voiceOn || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const cleanText = text.replace(/[*#_`~]/g, '');
+  const u = new SpeechSynthesisUtterance(cleanText);
+  const p = voiceProfiles[state.voiceIdx];
+  const voices = speechSynthesis.getVoices();
+  const bnVoices = voices.filter(v => v.lang.includes('bn'));
+  if (bnVoices.length > 0) {
+    u.voice = (p.gender === 'female' && bnVoices.length > 1) ? bnVoices[1] : bnVoices[0];
+  }
+  u.lang = 'bn-BD';
+  u.pitch = p.pitch;
+  u.rate = p.rate;
+  u.onstart = () => {
+    window.isAiSpeaking = true;
+    if (recognition && liveActive) {
+      try { recognition.stop(); } catch (e) {}
     }
   };
-
-  try { rec.start(); } catch(e) {}
+  u.onend = () => {
+    setTimeout(() => {
+      window.isAiSpeaking = false;
+      if (liveActive) startRecognition();
+    }, 1000);
+  };
+  speechSynthesis.speak(u);
 }
-</script>
-</body>
-</html>
+
+function initSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const rec = new SR();
+  rec.lang = 'bn-BD';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = (e) => {
+    if (window.isAiSpeaking) return;
+    let finalChunk = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalChunk += e.results[i][0].transcript + ' ';
+    }
+    if (finalChunk.trim()) {
+      speechBuffer += finalChunk;
+      document.getElementById('u-in').value = speechBuffer;
+      clearTimeout(bufferTimer);
+      bufferTimer = setTimeout(() => {
+        if (speechBuffer.trim() && !window.isAiSpeaking) {
+          const msg = speechBuffer.trim();
+          speechBuffer = "";
+          document.getElementById('u-in').value = "";
+          if (!liveActive) {
+            try { rec.stop(); } catch(err){}
+            document.getElementById('mic-btn').classList.remove('on');
+          }
+          sendMessage(msg);
+        }
+      }, liveActive ? 2500 : 1200);
+    }
+  };
+  rec.onend = () => {
+    if (liveActive && !window.isAiSpeaking) {
+      setTimeout(() => { try { rec.start(); } catch (e) {} }, 400);
+    } else {
+      document.getElementById('mic-btn').classList.remove('on');
+    }
+  };
+  return rec;
+}
+
+function startRecognition() {
+  if (!recognition) recognition = initSpeech();
+  if (!recognition) return alert("আপনার ব্রাউজারে ভয়েস সাপোর্ট নেই, Chrome ব্যবহার করুন।");
+  try { recognition.start(); } catch (e) {}
+}
+
+window.singleMic = () => {
+  if (liveActive) return;
+  document.getElementById('mic-btn').classList.add('on');
+  startRecognition();
+};
+
+window.toggleLive = () => {
+  liveActive = !liveActive;
+html
+<script type="module">
+const gBase = ['www', 'gstatic', 'com'].join('.');
+const { initializeApp } = await import(`https://${gBase}/firebasejs/11.0.1/firebase-app.js`);
+const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(`https://${gBase}/firebasejs/11.0.1/firebase-auth.js`);
+const { getFirestore, doc, setDoc, onSnapshot } = await import(`https://${gBase}/firebasejs/11.0.1/firebase-firestore.js`);
+
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "https://firebaseapp.com",
+  projectId: "bondu-ai-73855",
+  storageBucket: "bondu-ai-73855.firebasestorage.app",
+  messagingSenderId: "",
+  appId: ""
+};
+
+let auth = null, db = null, currentUser = null;
+try {
+  if (firebaseConfig.apiKey) {
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+  }
+} catch (e) { console.error(e); }
+
+let state = {
+  apiKey: localStorage.getItem('bondu_api_key') || '',
+  mode: 'sir',
+  voiceOn: true,
+  voiceIdx: 0,
+  memories: JSON.parse(localStorage.getItem('bondu_mem') || '[]'),
+  works: JSON.parse(localStorage.getItem('bondu_work') || '[]'),
+  reminders: JSON.parse(localStorage.getItem('bondu_rem') || '[]')
+};
+
+const voiceProfiles = [
+  { label: "👨 ছেলে (তরুণ)", gender: "male", pitch: 0.95, rate: 0.78 },
+  { label: "👩 মেয়ে (তরুণী)", gender: "female", pitch: 1.25, rate: 0.78 },
+  { label: "👦 ছোট ছেলে/মেয়ে", gender: "child", pitch: 1.55, rate: 0.82 },
+  { label: "👴 বয়স্ক পুরুষ", gender: "male", pitch: 0.72, rate: 0.72 },
+  { label: "👵 বয়স্ক মহিলা", gender: "female", pitch: 0.90, rate: 0.72 }
+];
+
+window.isAiSpeaking = false;
+let pendingImgBase64 = null;
+let pendingImgMime = null;
+let liveActive = false;
+let recognition = null;
+let speechBuffer = "";
+let bufferTimer = null;
+
+async function syncToCloud() {
+  localStorage.setItem('bondu_mem', JSON.stringify(state.memories));
+  localStorage.setItem('bondu_work', JSON.stringify(state.works));
+  localStorage.setItem('bondu_rem', JSON.stringify(state.reminders));
+  if (db && currentUser) {
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), {
+        memories: state.memories,
+        works: state.works,
+        reminders: state.reminders,
+        apiKey: state.apiKey
+      }, { merge: true });
+    } catch (e) { console.error(e); }
+  }
+}
+
+if (auth) {
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    const btn = document.getElementById('auth-btn');
+    if (user) {
+      btn.textContent = "✅ " + (user.displayName ? user.displayName.split(' ')[0] : "লগইন");
+      btn.classList.add('logged');
+      onSnapshot(doc(db, "users", user.uid), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.memories) state.memories = d.memories;
+          if (d.works) state.works = d.works;
+          if (d.reminders) state.reminders = d.reminders;
+          if (d.apiKey && !state.apiKey) {
+            state.apiKey = d.apiKey;
+            localStorage.setItem('bondu_api_key', d.apiKey);
+          }
+        }
+      });
+    } else {
+      btn.textContent = "🔑 লগইন";
+      btn.classList.remove('logged');
+    }
+  });
+}
+
+window.handleAuth = async () => {
+  if (!auth) {
+    alert("Firebase Config দেওয়া নেই! ⚙️ বাটনে গিয়ে সরাসরি Gemini API Key দিয়ে ব্যবহার শুরু করতে পারেন।");
+    return;
+  }
+  if (currentUser) {
+    if (confirm("লগআউট করতে চান?")) await signOut(auth);
+  } else {
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (e) {
+      alert("লগইন সমস্যা: ব্রাউজারে পপ-আপ এলাউ করুন অথবা Chrome ব্রাউজারে ওপেন করুন।");
+    }
+  }
+};
+
+window.cycleVoiceProfile = () => {
+  state.voiceIdx = (state.voiceIdx + 1) % voiceProfiles.length;
+  const p = voiceProfiles[state.voiceIdx];
+  document.getElementById('vg-btn').textContent = p.label;
+  speakText("আমার কণ্ঠ পরিবর্তন করা হয়েছে।");
+};
+
+window.toggleVoice = () => {
+  state.voiceOn = !state.voiceOn;
+  document.getElementById('v-btn').textContent = state.voiceOn ? "🔊" : "🔇";
+  if (!state.voiceOn) speechSynthesis.cancel();
+};
+
+window.setMode = (m) => {
+  state.mode = m;
+  document.getElementById('b-sir').classList.toggle('active', m === 'sir');
+  document.getElementById('b-friend').classList.toggle('active', m === 'friend');
+  document.body.classList.toggle('friend-mode', m === 'friend');
+  addMsg(m === 'sir' ? "স্যার মোড চালু হয়েছে। কী আদেশ স্যার?" : "হ্যালো বন্ধু! চলো মজার কিছু শিখি বা গল্প করি!", 'a');
+};
+
+window.openSet = () => {
+  document.getElementById('key-in').value = state.apiKey;
+  document.getElementById('set-m').style.display = 'flex';
+};
+
+window.saveKey = () => {
+  const k = document.getElementById('key-in').value.trim();
+  if (!k) return alert("সঠিক API Key দিন!");
+  state.apiKey = k;
+  localStorage.setItem('bondu_api_key', k);
+  syncToCloud();
+  closeM('set-m');
+  addMsg("✅ API Key সেভ হয়েছে! এখন কথা বলুন বা লিখুন।", 'a');
+};
+
+window.closeM = (id) => document.getElementById(id).style.display = 'none';
+
+window.openMem = () => {
+  const list = document.getElementById('mem-list');
+  list.innerHTML = state.memories.length ? state.memories.map((m, i) =>
+    `<div class="card">${m}<br><button class="s-btn" style="background:#ef4444" onclick="delMem(${i})">মুছুন</button></div>`
+  ).join('') : '<p style="margin-top:10px;color:#94a3b8">কোনো মেমোরি নেই। আমাকে বলুন "মনে রাখবে..."</p>';
+  document.getElementById('mem-m').style.display = 'flex';
+};
+window.delMem = (i) => { state.memories.splice(i, 1); syncToCloud(); openMem(); };
+
+window.openWork = () => {
+  const list = document.getElementById('work-list');
+  list.innerHTML = state.works.length ? state.works.map((w, i) =>
+    `<div class="card"><b>${w.title}</b><p style="margin-top:4px;font-size:12px;color:#cbd5e1">${w.content.slice(0,100)}...</p><button class="s-btn" style="background:#0284c7" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(w.content)}'));alert('কপি হয়েছে!')">কপি</button><button class="s-btn" style="background:#ef4444" onclick="delWork(${i})">মুছুন</button></div>`
+  ).join('') : '<p style="margin-top:10px;color:#94a3b8">এখনো কোনো কাজ সেভ হয়নি।</p>';
+  document.getElementById('work-m').style.display = 'flex';
+};
+window.delWork = (i) => { state.works.splice(i, 1); syncToCloud(); openWork(); };
+
+window.openRem = () => {
+  const list = document.getElementById('rem-list');
+  list.innerHTML = state.reminders.length ? state.reminders.map((r, i) =>
+    `<div class="card">⏰ <b>${r.time}</b> - ${r.text}<br><button class="s-btn" style="background:#ef4444" onclick="delRem(${i})">মুছুন</button></div>`
+  ).join('') : '<p style="margin-top:10px;color:#94a3b8">কোনো রিমাইন্ডার সেট করা নেই।</p>';
+  document.getElementById('rem-m').style.display = 'flex';
+};
+window.delRem = (i) => { state.reminders.splice(i, 1); syncToCloud(); openRem(); };
+
+window.onImg = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImgBase64 = reader.result.split(',')[1];
+    pendingImgMime = file.type;
+    document.getElementById('prev-img').src = reader.result;
+    document.getElementById('prev-box').style.display = 'flex';
+  };
+  reader.readAsDataURL(file);
+};
+
+window.clearImg = () => {
+  pendingImgBase64 = null;
+  pendingImgMime = null;
+  document.getElementById('prev-box').style.display = 'none';
+  document.getElementById('img-in').value = '';
+};
+
+function speakText(text) {
+  if (!state.voiceOn || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const cleanText = text.replace(/[*#_`~]/g, '');
+  const u = new SpeechSynthesisUtterance(cleanText);
+  const p = voiceProfiles[state.voiceIdx];
+  const voices = speechSynthesis.getVoices();
+  const bnVoices = voices.filter(v => v.lang.includes('bn'));
+  if (bnVoices.length > 0) {
+    u.voice = (p.gender === 'female' && bnVoices.length > 1) ? bnVoices[1] : bnVoices[0];
+  }
+  u.lang = 'bn-BD';
+  u.pitch = p.pitch;
+  u.rate = p.rate;
+  u.onstart = () => {
+    window.isAiSpeaking = true;
+    if (recognition && liveActive) {
+      try { recognition.stop(); } catch (e) {}
+    }
+  };
+  u.onend = () => {
+    setTimeout(() => {
+      window.isAiSpeaking = false;
+      if (liveActive) startRecognition();
+    }, 1000);
+  };
+  speechSynthesis.speak(u);
+}
+
+function initSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const rec = new SR();
+  rec.lang = 'bn-BD';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = (e) => {
+    if (window.isAiSpeaking) return;
+    let finalChunk = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalChunk += e.results[i][0].transcript + ' ';
+    }
+    if (finalChunk.trim()) {
+      speechBuffer += finalChunk;
+      document.getElementById('u-in').value = speechBuffer;
+      clearTimeout(bufferTimer);
+      bufferTimer = setTimeout(() => {
+        if (speechBuffer.trim() && !window.isAiSpeaking) {
+          const msg = speechBuffer.trim();
+          speechBuffer = "";
+          document.getElementById('u-in').value = "";
+          if (!liveActive) {
+            try { rec.stop(); } catch(err){}
+            document.getElementById('mic-btn').classList.remove('on');
+          }
+          sendMessage(msg);
+        }
+      }, liveActive ? 2500 : 1200);
+    }
+  };
+  rec.onend = () => {
+    if (liveActive && !window.isAiSpeaking) {
+      setTimeout(() => { try { rec.start(); } catch (e) {} }, 400);
+    } else {
+      document.getElementById('mic-btn').classList.remove('on');
+    }
+  };
+  return rec;
+}
+
+function startRecognition() {
+  if (!recognition) recognition = initSpeech();
+  if (!recognition) return alert("আপনার ব্রাউজারে ভয়েস সাপোর্ট নেই, Chrome ব্যবহার করুন।");
+  try { recognition.start(); } catch (e) {}
+}
+
+window.singleMic = () => {
+  if (liveActive) return;
+  document.getElementById('mic-btn').classList.add('on');
+  startRecognition();
+};
+
+window.toggleLive = () => {
+  liveActive = !liveActive;
+Use code with caution.
+const btn = document.getElementById('live-btn');
+const bar = document.getElementById('live-bar');
+if (liveActive) {
+btn.classList.add('on');
+bar.style.display = 'block';
+startRecognition();
+} else {
+btn.classList.remove('on');
+bar.style.display = 'none';
+if (recognition) try { recognition.stop(); } catch (e) {}
+}
+};
