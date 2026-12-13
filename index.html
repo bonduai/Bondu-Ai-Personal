@@ -352,9 +352,19 @@ function speak(txt, cb) {
     let fVoice = voices.find(v => /female|tanishaa|nabanita|woman|girl/i.test(v.name));
     if (fVoice) u.voice = fVoice;
     u.pitch = 1.25;
-  }
-  u.onend = () => { if (cb) cb(); }; u.onerror = () => { if (cb) cb(); };
+    window.isAiSpeaking = true;
+  if (rec) { try { rec.stop(); } catch(e) {} }
+  u.rate = 0.75;
+  u.onend = () => { 
+    setTimeout(() => {
+      window.isAiSpeaking = false;
+      if (cb) cb(); 
+      if (live) { try { rec.start(); } catch(e) {} }
+    }, 1000);
+  };
+  u.onerror = () => { window.isAiSpeaking = false; if (cb) cb(); };
   speechSynthesis.speak(u);
+
 }
 window.toggleLive = () => {
   live = !live; document.getElementById('live-btn').classList.toggle('on', live);
@@ -378,6 +388,8 @@ function listen() {
   rec.onstart = () => document.getElementById('mic-btn').classList.add('on');
 
   rec.onresult = e => {
+    if (window.isAiSpeaking) return;
+
     clearTimeout(window.silenceTimer);
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
