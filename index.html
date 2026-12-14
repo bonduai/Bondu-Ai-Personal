@@ -273,7 +273,7 @@
             if (imgData) {
                 parts.push({ inline_data: { mime_type: imgMime, data: imgData } });
             }
-            const baseUrl = ["https://generativelanguage", "googleapis", "com/v1beta/models/gemini-2.5-flash:generateContent"].join(".");
+            const baseUrl = ["https://generativelanguage", "googleapis", "com/v1beta/models/gemini-3.5-flash-lite:generateContent"].join(".");
             const apiUrl = `${baseUrl}?key=${encodeURIComponent(geminiApiKey)}`;
             try {
                 const response = await fetch(apiUrl, {
