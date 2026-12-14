@@ -273,21 +273,28 @@
             if (imgData) {
                 parts.push({ inline_data: { mime_type: imgMime, data: imgData } });
             }
-            const apiUrl = "https://generativelanguage." + "https://googleapis.com" + geminiApiKey;
+            const apiUrl = "https://generativelanguage." + "https://googleapis.com";
             try {
                 const response = await fetch(apiUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': geminiApiKey
+                    },
                     body: JSON.stringify({ contents: [{ parts: parts }] })
                 });
                 const data = await response.json();
-                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "দুঃখিত, উত্তর পাওয়া যায়নি। API Key চেক করুন।";
+                if (data.error) {
+                    loadingSpan.innerText = "API এরর: " + data.error.message;
+                    return;
+                }
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "উত্তর পাওয়া যায়নি।";
                 loadingSpan.innerText = reply;
                 speakText(reply, () => {
                     if (isLiveMode) startSpeech();
                 });
             } catch (error) {
-                loadingSpan.innerText = "নেটওয়ার্ক বা API সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+                loadingSpan.innerText = "নেটওয়ার্ক সমস্যা হয়েছে: " + error.message;
             }
         }
         function speakText(text, onEndCallback = null) {
