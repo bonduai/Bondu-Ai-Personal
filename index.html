@@ -100,7 +100,7 @@
         </div>
     </div>
     <script>
-        const fbBase = "https://www." + "https://gstatic.com";
+        const fbBase = ["https://www", "gstatic", "com/firebasejs/10.7.1/"].join(".");
         function loadScript(src) {
             return new Promise((res) => {
                 const s = document.createElement('script');
@@ -112,7 +112,7 @@
         let auth, db, currentUser = null;
         const firebaseConfig = {
             apiKey: "AIzaSyBHRtqYvq4OMjtLA9A6Xkjxwl0ZSjOolLo",
-            authDomain: "bondu-ai-73855." + "firebaseapp.com",
+            authDomain: ["bondu-ai-73855", "firebaseapp", "com"].join("."),
             projectId: "bondu-ai-73855",
             storageBucket: "bondu-ai-73855.firebasestorage.app",
             messagingSenderId: "1088820008071",
@@ -273,14 +273,12 @@
             if (imgData) {
                 parts.push({ inline_data: { mime_type: imgMime, data: imgData } });
             }
-            const apiUrl = "https://generativelanguage." + "https://googleapis.com";
+            const baseUrl = ["https://generativelanguage", "googleapis", "com/v1beta/models/gemini-2.5-flash:generateContent"].join(".");
+            const apiUrl = `${baseUrl}?key=${encodeURIComponent(geminiApiKey)}`;
             try {
                 const response = await fetch(apiUrl, {
                     method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'x-goog-api-key': geminiApiKey
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: parts }] })
                 });
                 const data = await response.json();
