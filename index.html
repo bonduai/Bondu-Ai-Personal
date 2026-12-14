@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>বন্ধু AI - পার্সোনাল অ্যাসিস্ট্যান্ট</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
     <style>
         :root {
             --bg-color: #0b1120;
@@ -55,6 +57,7 @@
             <button class="btn" onclick="showQuickInfo('রিমাইন্ডার')">⏰ রিমাইন্ডার</button>
             <button class="btn" id="speakerBtn" onclick="toggleSpeaker()">🔊</button>
             <button class="btn" onclick="openModal('settingsModal')">⚙️</button>
+            <button class="btn" id="installAppBtn" style="display:none; background:#16a34a;" onclick="installPWA()">📲 অ্যাপ ইনস্টল করুন</button>
         </div>
         <div class="mode-switcher">
             <button class="mode-btn active" id="sirModeBtn" onclick="setMode('sir')">👔 স্যার মোড</button>
@@ -334,6 +337,24 @@
                 sendMessage();
             };
             recognition.start();
+        }
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log(err));
+        }
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installAppBtn').style.display = 'flex';
+        });
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                document.getElementById('installAppBtn').style.display = 'none';
+            }
+            deferredPrompt = null;
         }
     </script>
 </body>
