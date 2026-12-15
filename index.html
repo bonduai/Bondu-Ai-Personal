@@ -309,19 +309,36 @@
 
       try {
         
-        const apiUrl = ["https://generativelanguage", "googleapis", "com"].join(".") + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
+               const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+        let data = null;
 
+        for (const model of models) {
+            try {
+                const apiUrl = ["https://generativelanguage", "googleapis", "com"].join(".") + `/v1beta/models/${model}:generateContent?key=` + apiKey;
 
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: buildSystemPrompt() }] },
-            contents: chatHistory
-          })
-        });
-        const data = await res.json();
-        let reply = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "দুঃখিত বন্ধু, একটু সমস্যা হয়েছে। API Key ঠিক আছে কি না দেখো তো!";
+                const res = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        system_instruction: { parts: [{ text: buildSystemPrompt() }] },
+                        contents: chatHistory
+                    })
+                });
+
+                if (res.ok) {
+                    data = await res.json();
+                    if (data && data.candidates && data.candidates[0]) {
+                        break; // সফল হলে লুপ থেমে যাবে এবং উত্তর নেবে
+                    }
+                }
+            } catch (err) {
+                console.warn(model + " ব্যর্থ হয়েছে, পরের মডেল চেষ্টা করা হচ্ছে...");
+            }
+        }
+
+        let reply = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "দুঃখিত বন্ধু, একটু সমস্যা হয়েছে। API Key ঠিক আছে কি না দেখো তো!";
+ 
+
 
         const actionMatch = reply.match(/\[ACTION\](.*?)\[\/ACTION\]/s);
         if (actionMatch) {
