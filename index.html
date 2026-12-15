@@ -1,361 +1,427 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>বন্ধু AI - পার্সোনাল অ্যাসিস্ট্যান্ট</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <style>
-        :root {
-            --bg-color: #0b1120;
-            --card-bg: #1e293b;
-            --text-color: #f8fafc;
-            --accent-blue: #38bdf8;
-            --btn-bg: #334155;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; height: 100vh; }
-        .header { padding: 12px 16px; background: #0f172a; border-bottom: 1px solid #1e293b; }
-        .brand { font-size: 20px; font-weight: bold; color: var(--accent-blue); margin-bottom: 10px; }
-        .top-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-        .btn { background: var(--btn-bg); color: white; border: none; padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
-        .btn:active { transform: scale(0.96); }
-        .btn-login { background: #2563eb; }
-        .btn-voice { background: #1d4ed8; }
-        .mode-switcher { display: flex; gap: 10px; }
-        .mode-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; font-weight: bold; cursor: pointer; text-align: center; }
-        .mode-btn.active { background: #0284c7; color: white; border-color: #38bdf8; }
-        .chat-container { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-        .message { max-width: 85%; padding: 12px 16px; border-radius: 16px; line-height: 1.5; font-size: 15px; word-wrap: break-word; }
-        .bot-msg { background: var(--card-bg); align-self: flex-start; border-bottom-left-radius: 4px; }
-        .user-msg { background: #2563eb; align-self: flex-end; border-bottom-right-radius: 4px; }
-        .chat-img { max-width: 100%; border-radius: 10px; margin-bottom: 6px; display: block; }
-        .preview-bar { display: none; padding: 8px 16px; background: #1e293b; border-top: 1px solid #334155; align-items: center; justify-content: space-between; }
-        .preview-bar img { height: 45px; border-radius: 6px; }
-        .input-area { padding: 10px 12px; background: #0f172a; display: flex; gap: 6px; border-top: 1px solid #1e293b; align-items: center; }
-        input[type="text"] { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 24px; border: 1px solid #334155; background: #1e293b; color: white; outline: none; font-size: 14px; }
-        .icon-btn { background: #2563eb; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .live-active { background: #16a34a !important; animation: pulse 1s infinite; }
-        .mic-active { background: #dc2626 !important; animation: pulse 1s infinite; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: #1e293b; padding: 20px; border-radius: 12px; width: 90%; max-width: 400px; }
-        .modal-content h3 { margin-bottom: 12px; color: var(--accent-blue); }
-        .modal-content input, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>বন্ধু AI - Personal Assistant</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --accent2: #22c55e; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { background: var(--card); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+    .brand img { width: 30px; height: 30px; border-radius: 50%; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { background: #334155; border: none; color: var(--text); padding: 7px 10px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .icon-btn.active { background: var(--accent2); color: #052e16; font-weight: 700; }
+    .icon-btn.call-active { background: var(--danger); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    #chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 84%; padding: 10px 14px; border-radius: 16px; line-height: 1.5; font-size: 0.96rem; word-wrap: break-word; }
+    .msg.user { background: var(--accent); color: #082f49; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
+    .msg.ai { background: var(--card); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #334155; }
+    .msg.sys { background: rgba(34,197,94,0.15); color: #86efac; align-self: center; font-size: 0.82rem; border: 1px solid rgba(34,197,94,0.3); text-align: center; }
+    .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
+    #preview-bar { display: none; background: #1e293b; padding: 6px 14px; border-top: 1px solid #334155; align-items: center; justify-content: space-between; font-size: 0.85rem; }
+    .input-area { background: var(--card); padding: 10px; display: flex; align-items: center; gap: 8px; border-top: 1px solid #334155; }
+    .input-area input[type="text"] { flex: 1; background: var(--bg); border: 1px solid #334155; color: var(--text); padding: 11px 14px; border-radius: 22px; font-size: 0.96rem; outline: none; }
+    .round-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: #334155; color: var(--text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .round-btn.send { background: var(--accent); color: #082f49; font-weight: bold; }
+    .round-btn.listening { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-card { background: var(--card); width: 100%; max-width: 430px; border-radius: 16px; padding: 18px; border: 1px solid #334155; max-height: 88dvh; overflow-y: auto; }
+    .modal-card h3 { margin-bottom: 12px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid #334155; color: var(--text); padding: 9px 11px; border-radius: 10px; font-size: 0.9rem; }
+    .save-btn { width: 100%; padding: 11px; background: var(--accent2); color: #052e16; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 4px; }
+    .danger-btn { width: 100%; padding: 9px; background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 10px; font-size: 0.85rem; cursor: pointer; margin-top: 8px; }
+  </style>
 </head>
 <body>
-    <div class="header">
-        <div class="brand">বন্ধু AI</div>
-        <div class="top-buttons">
-            <button class="btn btn-login" id="loginBtn" onclick="toggleAuth()">🔑 লগইন</button>
-            <button class="btn btn-voice" id="voiceBtn" onclick="toggleVoiceGender()">👦 ছেলে কণ্ঠ</button>
-            <button class="btn" onclick="openModal('memoryModal')">🧠 মেমোরি</button>
-            <button class="btn" onclick="showQuickInfo('কাজ')">📁 কাজ</button>
-            <button class="btn" onclick="showQuickInfo('রিমাইন্ডার')">⏰ রিমাইন্ডার</button>
-            <button class="btn" id="speakerBtn" onclick="toggleSpeaker()">🔊</button>
-            <button class="btn" onclick="openModal('settingsModal')">⚙️</button>
-            <button class="btn" id="installAppBtn" style="display:none; background:#16a34a;" onclick="installPWA()">📲 অ্যাপ ইনস্টল করুন</button>
-        </div>
-        <div class="mode-switcher">
-            <button class="mode-btn active" id="sirModeBtn" onclick="setMode('sir')">👔 স্যার মোড</button>
-            <button class="mode-btn" id="kidModeBtn" onclick="setMode('kid')">🧸 বন্ধু (বাচ্চাদের জন্য)</button>
-        </div>
+  <header>
+    <div class="brand"><img src="icon.png.png" alt="Logo" onerror="this.style.display='none'" /><span>বন্ধু AI</span></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="mode-btn" onclick="toggleMode()">বন্ধু মোড</button>
+      <button class="icon-btn" id="live-btn" onclick="toggleLiveCall()" title="লাইভ কথা">📞</button>
+      <button class="icon-btn" onclick="openModal('mem-modal')" title="মেমোরি">🧠</button>
+      <button class="icon-btn" id="auth-btn" onclick="handleAuth()" title="Gmail লগইন">🔑</button>
+      <button class="icon-btn" onclick="openModal('set-modal')" title="সেটিংস">⚙️</button>
     </div>
-    <div class="chat-container" id="chatBox">
-        <div class="message bot-msg">আসসালামু আলাইকুম স্যার! ওপরে "🔑 লগইন" দিয়ে Gmail যুক্ত করুন এবং ⚙️ সেটিংস থেকে আপনার Gemini API Key দিন। নিচে 📷 দিয়ে ছবি পাঠাতে ও 📞 দিয়ে লাইভ কথা বলতে পারবেন।</div>
-    </div>
-    <div class="preview-bar" id="previewBar">
-        <div style="display:flex;align-items:center;gap:10px;">
-            <img id="previewImg" src="" alt="Preview">
-            <span style="font-size:13px;color:#94a3b8;">ছবি যুক্ত হয়েছে</span>
-        </div>
-        <button class="btn" style="background:#dc2626;padding:4px 10px;" onclick="clearImage()">✕</button>
-    </div>
-    <div class="input-area">
-        <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
-        <button class="icon-btn" style="background:#334155;" onclick="document.getElementById('imageInput').click()">📷</button>
-        <button class="icon-btn" id="liveBtn" style="background:#334155;" onclick="toggleLiveCall()">📞</button>
-        <button class="icon-btn" id="micBtn" onclick="startSpeech()">🎤</button>
-        <input type="text" id="userInput" placeholder="লিখুন বা বলুন..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button class="icon-btn" onclick="sendMessage()">➤</button>
-    </div>
-    <div class="modal" id="settingsModal">
-        <div class="modal-content">
-            <h3>⚙️ API Key সেটিংস</h3>
-            <input type="password" id="apiKeyInput" placeholder="আপনার Gemini API Key দিন">
-            <div class="modal-actions">
-                <button class="btn" onclick="closeModal('settingsModal')">বন্ধ করুন</button>
-                <button class="btn btn-login" onclick="saveSettings()">সেভ করুন</button>
-            </div>
-        </div>
-    </div>
-    <div class="modal" id="memoryModal">
-        <div class="modal-content">
-            <h3>🧠 দীর্ঘমেয়াদী মেমোরি</h3>
-            <textarea id="memoryInput" rows="4" placeholder="AI আপনার সম্পর্কে কী মনে রাখবে তা লিখুন..."></textarea>
-            <div class="modal-actions">
-                <button class="btn" onclick="closeModal('memoryModal')">বন্ধ করুন</button>
-                <button class="btn btn-login" onclick="saveMemory()">সেভ করুন</button>
-            </div>
-        </div>
-    </div>
-    <script>
-        const fbBase = ["https://www", "gstatic", "com/firebasejs/10.7.1/"].join(".");
-        function loadScript(src) {
-            return new Promise((res) => {
-                const s = document.createElement('script');
-                s.src = src;
-                s.onload = res;
-                document.head.appendChild(s);
-            });
-        }
-        let auth, db, currentUser = null;
-        const firebaseConfig = {
-            apiKey: "AIzaSyBHRtqYvq4OMjtLA9A6Xkjxwl0ZSjOolLo",
-            authDomain: ["bondu-ai-73855", "firebaseapp", "com"].join("."),
-            projectId: "bondu-ai-73855",
-            storageBucket: "bondu-ai-73855.firebasestorage.app",
-            messagingSenderId: "1088820008071",
-            appId: "1:1088820008071:web:2f9147386d5d298fffd422",
-            measurementId: "G-7GH1NV30D1"
-        };
-        (async function initFirebase() {
-            await loadScript(fbBase + "firebase-app-compat.js");
-            await loadScript(fbBase + "firebase-auth-compat.js");
-            await loadScript(fbBase + "firebase-firestore-compat.js");
-            firebase.initializeApp(firebaseConfig);
-            auth = firebase.auth();
-            db = firebase.firestore();
-            auth.onAuthStateChanged(user => {
-                currentUser = user;
-                const loginBtn = document.getElementById('loginBtn');
-                if (user) {
-                    loginBtn.innerHTML = `✅ ${user.displayName.split(' ')[0]}`;
-                    loadCloudData(user.uid);
-                } else {
-                    loginBtn.innerHTML = `🔑 লগইন`;
-                }
-            });
-        })();
+  </header>
 
-        let currentMode = 'sir';
-        let voiceGender = 'male';
-        let speakerOn = true;
-        let isLiveMode = false;
-        let selectedImageBase64 = null;
-        let selectedImageType = null;
-        let geminiApiKey = localStorage.getItem('bondu_api_key') || '';
-        let userMemory = localStorage.getItem('bondu_memory') || '';
-        document.getElementById('apiKeyInput').value = geminiApiKey;
-        document.getElementById('memoryInput').value = userMemory;
+  <div id="chat-box"></div>
 
-        function toggleAuth() {
-            if (!auth) return alert("লোড হচ্ছে, ২ সেকেন্ড পর আবার চেষ্টা করুন।");
-            if (currentUser) {
-                if (confirm("লগআউট করতে চান?")) auth.signOut();
-            } else {
-                const provider = new firebase.auth.GoogleAuthProvider();
-                auth.signInWithPopup(provider).catch(err => alert("লগইন এরর: " + err.message));
-            }
+  <div id="preview-bar">
+    <span id="preview-text">📷 ছবি যুক্ত হয়েছে</span>
+    <button class="icon-btn" onclick="clearImage()">✕</button>
+  </div>
+
+  <div class="input-area">
+    <input type="file" id="img-input" accept="image/*" hidden onchange="handleImage(event)" />
+    <button class="round-btn" onclick="document.getElementById('img-input').click()" title="ছবি">📷</button>
+    <input type="text" id="user-input" placeholder="বন্ধুকে কিছু বলুন বা লিখুন..." onkeydown="if(event.key==='Enter') sendMessage()" />
+    <button class="round-btn" id="mic-btn" onclick="toggleMic()" title="ভয়েস">🎤</button>
+    <button class="round-btn send" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="modal" id="set-modal">
+    <div class="modal-card">
+      <h3>⚙️ সেটিংস ও অটোমেশন <button class="icon-btn" onclick="closeModal('set-modal')">✕</button></h3>
+      <div class="field">
+        <label>আপনার নাম (বন্ধু এই নামে ডাকবে)</label>
+        <input type="text" id="cfg-name" placeholder="যেমন: বন্ধু / আপনার নাম" />
+      </div>
+      <div class="field">
+        <label>Google Gemini API Key (প্রত্যেক ইউজারের নিজস্ব)</label>
+        <input type="password" id="cfg-apikey" placeholder="AIzaSy..." />
+      </div>
+      <div class="field">
+        <label>MacroDroid Webhook URL (ফোন অটোমেশনের জন্য)</label>
+        <input type="text" id="cfg-webhook" placeholder="https://macrodroid.com..." />
+      </div>
+      <div class="field">
+        <label>কণ্ঠস্বর নির্বাচন (Voice)</label>
+        <select id="cfg-voice">
+          <option value="female">মেয়ে কণ্ঠ (Female)</option>
+          <option value="male">ছেলে কণ্ঠ (Male)</option>
+        </select>
+      </div>
+      <button class="save-btn" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+      <button class="danger-btn" onclick="clearChat()">চ্যাট হিস্ট্রি মুছুন</button>
+    </div>
+  </div>
+
+  <div class="modal" id="mem-modal">
+    <div class="modal-card">
+      <h3>🧠 বন্ধুর স্মৃতি (Memory) <button class="icon-btn" onclick="closeModal('mem-modal')">✕</button></h3>
+      <div class="field">
+        <label>আপনার সম্পর্কে যা মনে রাখবে (কন্টাক্ট নম্বর, পছন্দ, রুটিন ইত্যাদি)</label>
+        <textarea id="cfg-memory" rows="6" placeholder="যেমন: আম্মুর নম্বর 017..., আমার প্রিয় কাজ..."></textarea>
+      </div>
+      <button class="save-btn" onclick="saveMemory()">মেমোরি সেভ করুন</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://gstatic.com";
+    import { getFirestore, doc, getDoc, setDoc } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBonduAiFirebaseKeyPlaceholder",
+      authDomain: "https://firebaseapp.com",
+      projectId: "bondu-ai-73855",
+      storageBucket: "https://appspot.com",
+      messagingSenderId: "738550000000",
+      appId: "1:738550000000:web:bonduai"
+    };
+
+    let auth = null, db = null, currentUser = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        const btn = document.getElementById("auth-btn");
+        if (user) {
+          btn.textContent = "✅";
+          btn.title = user.email;
+          await loadCloudProfile(user.uid);
+        } else {
+          btn.textContent = "🔑";
+          btn.title = "Gmail লগইন";
         }
-        function setMode(mode) {
-            currentMode = mode;
-            document.getElementById('sirModeBtn').classList.toggle('active', mode === 'sir');
-            document.getElementById('kidModeBtn').classList.toggle('active', mode === 'kid');
-            const greeting = mode === 'sir' 
-                ? "স্যার মোড চালু হয়েছে। কীভাবে সাহায্য করতে পারি?" 
-                : "হ্যালো বন্ধু! আমি তোমার খেলার ও পড়ার সাথী। কী জানতে চাও?";
-            addMessage(greeting, 'bot');
-            speakText(greeting);
+      });
+    } catch (e) { console.warn("Firebase init skipped:", e); }
+
+    window.handleAuth = async () => {
+      if (!auth) return alert("Firebase কনফিগারেশন চেক করুন।");
+      if (currentUser) {
+        if (confirm(`${currentUser.email} থেকে লগআউট করবেন?`)) await signOut(auth);
+      } else {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      }
+    };
+
+    window.syncCloudProfile = async (data) => {
+      if (!db || !currentUser) return;
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), data, { merge: true });
+      } catch (e) { console.error("Cloud sync error:", e); }
+    };
+
+    async function loadCloudProfile(uid) {
+      if (!db) return;
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (snap.exists()) {
+          const d = snap.data();
+          if (d.name) localStorage.setItem("bondu_name", d.name);
+          if (d.apiKey) localStorage.setItem("bondu_apikey", d.apiKey);
+          if (d.webhook) localStorage.setItem("bondu_webhook", d.webhook);
+          if (d.voice) localStorage.setItem("bondu_voice", d.voice);
+          if (d.memory) localStorage.setItem("bondu_memory", d.memory);
+          window.loadSettingsToUI();
+          addMsg("sys", `স্বাগতম ${currentUser.displayName || ""}! আপনার ক্লাউড সেটিংস ও মেমোরি লোড হয়েছে।`);
         }
-        function toggleVoiceGender() {
-            voiceGender = voiceGender === 'male' ? 'female' : 'male';
-            document.getElementById('voiceBtn').innerHTML = voiceGender === 'male' ? '👦 ছেলে কণ্ঠ' : '👧 মেয়ে কণ্ঠ';
-        }
-        function toggleSpeaker() {
-            speakerOn = !speakerOn;
-            document.getElementById('speakerBtn').innerHTML = speakerOn ? '🔊' : '🔇';
-            if (!speakerOn) window.speechSynthesis.cancel();
-        }
-        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        function saveSettings() {
-            geminiApiKey = document.getElementById('apiKeyInput').value.trim();
-            localStorage.setItem('bondu_api_key', geminiApiKey);
-            if (currentUser && db) {
-                db.collection('users').doc(currentUser.uid).set({ apiKey: geminiApiKey }, { merge: true });
-            }
-            closeModal('settingsModal');
-            alert("API Key সেভ হয়েছে!");
-        }
-        function saveMemory() {
-            userMemory = document.getElementById('memoryInput').value.trim();
-            localStorage.setItem('bondu_memory', userMemory);
-            if (currentUser && db) {
-                db.collection('users').doc(currentUser.uid).set({ memory: userMemory }, { merge: true });
-            }
-            closeModal('memoryModal');
-            alert("মেমোরি আপডেট হয়েছে!");
-        }
-        function loadCloudData(uid) {
-            if (!db) return;
-            db.collection('users').doc(uid).get().then(doc => {
-                if (doc.exists) {
-                    const data = doc.data();
-                    if (data.apiKey) {
-                        geminiApiKey = data.apiKey;
-                        document.getElementById('apiKeyInput').value = geminiApiKey;
-                    }
-                    if (data.memory) {
-                        userMemory = data.memory;
-                        document.getElementById('memoryInput').value = userMemory;
-                    }
-                }
-            });
-        }
-        function showQuickInfo(type) {
-            addMessage(`আপনার সেভ করা ${type}-এর তালিকা দেখার জন্য চ্যাটে লিখুন: "আমার আজকের ${type} কী কী?"`, 'bot');
-        }
-        function handleImageSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            selectedImageType = file.type;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('previewImg').src = e.target.result;
-                document.getElementById('previewBar').style.display = 'flex';
-                selectedImageBase64 = e.target.result.split(',')[1];
-            };
-            reader.readAsDataURL(file);
-        }
-        function clearImage() {
-            selectedImageBase64 = null;
-            selectedImageType = null;
-            document.getElementById('imageInput').value = '';
-            document.getElementById('previewBar').style.display = 'none';
-        }
-        function addMessage(text, sender, imgSrc = null) {
-            const chatBox = document.getElementById('chatBox');
-            const div = document.createElement('div');
-            div.className = `message ${sender}-msg`;
-            if (imgSrc) {
-                const img = document.createElement('img');
-                img.src = imgSrc;
-                img.className = 'chat-img';
-                div.appendChild(img);
-            }
-            const span = document.createElement('span');
-            span.innerText = text;
-            div.appendChild(span);
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
-            return span;
-        }
-        async function sendMessage() {
-            const input = document.getElementById('userInput');
-            const text = input.value.trim();
-            if (!text && !selectedImageBase64) return;
-            const imgData = selectedImageBase64;
-            const imgMime = selectedImageType;
-            const imgPreview = imgData ? document.getElementById('previewImg').src : null;
-            addMessage(text || "এই ছবিটি দেখুন", 'user', imgPreview);
-            input.value = '';
-            clearImage();
-            if (!geminiApiKey) {
-                addMessage("দয়া করে ওপরে ⚙️ সেটিংস বাটনে ক্লিক করে আপনার Gemini API Key বসান।", 'bot');
-                return;
-            }
-            const loadingSpan = addMessage("ভাবছি...", 'bot');
-            const systemPrompt = currentMode === 'sir'
-                ? `তুমি 'বন্ধু AI'। ব্যবহারকারীকে 'স্যার' সম্বোধন করে সংক্ষিপ্ত ও ভদ্রভাবে বাংলায় উত্তর দাও। ইউজারের তথ্য: ${userMemory}`
-                : `তুমি বাচ্চাদের বন্ধু। খুব সহজ, মজার ও আদরের ভাষায় বাংলায় উত্তর দাও। ইউজারের তথ্য: ${userMemory}`;
-            const parts = [{ text: `${systemPrompt}\n\nপ্রশ্ন: ${text || "এই ছবিতে কী আছে তা বিস্তারিত বলো।"}` }];
-            if (imgData) {
-                parts.push({ inline_data: { mime_type: imgMime, data: imgData } });
-            }
-            const baseUrl = ["https://generativelanguage", "googleapis", "com/v1beta/models/gemini-3.5-flash-lite:generateContent"].join(".");
-            const apiUrl = `${baseUrl}?key=${encodeURIComponent(geminiApiKey)}`;
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: parts }] })
-                });
-                const data = await response.json();
-                if (data.error) {
-                    loadingSpan.innerText = "API এরর: " + data.error.message;
-                    return;
-                }
-                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "উত্তর পাওয়া যায়নি।";
-                loadingSpan.innerText = reply;
-                speakText(reply, () => {
-                    if (isLiveMode) startSpeech();
-                });
-            } catch (error) {
-                loadingSpan.innerText = "নেটওয়ার্ক সমস্যা হয়েছে: " + error.message;
-            }
-        }
-        function speakText(text, onEndCallback = null) {
-            if (!speakerOn || !('speechSynthesis' in window)) {
-                if (onEndCallback) onEndCallback();
-                return;
-            }
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'bn-BD';
-            utterance.pitch = voiceGender === 'male' ? 0.9 : 1.3;
-            utterance.rate = 1.0;
-            utterance.onend = () => { if (onEndCallback) onEndCallback(); };
-            window.speechSynthesis.speak(utterance);
-        }
-        function toggleLiveCall() {
-            isLiveMode = !isLiveMode;
-            const liveBtn = document.getElementById('liveBtn');
-            if (isLiveMode) {
-                liveBtn.classList.add('live-active');
-                addMessage("📞 লাইভ কথোপকথন চালু হয়েছে। কথা বলুন...", 'bot');
-                startSpeech();
-            } else {
-                liveBtn.classList.remove('live-active');
-                window.speechSynthesis.cancel();
-                addMessage("📞 লাইভ কথোপকথন বন্ধ করা হয়েছে।", 'bot');
-            }
-        }
-        function startSpeech() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) return alert("আপনার ব্রাউজারে ভয়েস সাপোর্ট করছে না। Chrome ব্যবহার করুন।");
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'bn-BD';
-            const micBtn = document.getElementById('micBtn');
-            recognition.onstart = () => micBtn.classList.add('mic-active');
-            recognition.onend = () => micBtn.classList.remove('mic-active');
-            recognition.onresult = (event) => {
-                document.getElementById('userInput').value = event.results[0][0].transcript;
-                sendMessage();
-            };
-            recognition.start();
-        }
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(err => console.log(err));
-        }
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            document.getElementById('installAppBtn').style.display = 'flex';
+      } catch (e) { console.error("Cloud load error:", e); }
+    }
+  </script>
+  <script>
+    const DEFAULT_WEBHOOK = "https://macrodroid.com";
+    let mode = "bondu";
+    let chatHistory = JSON.parse(localStorage.getItem("bondu_history") || "[]");
+    let attachedImage = null;
+    let isLiveCall = false;
+    let recognition = null;
+
+    function loadSettingsToUI() {
+      document.getElementById("cfg-name").value = localStorage.getItem("bondu_name") || "";
+      document.getElementById("cfg-apikey").value = localStorage.getItem("bondu_apikey") || "";
+      document.getElementById("cfg-webhook").value = localStorage.getItem("bondu_webhook") || DEFAULT_WEBHOOK;
+      document.getElementById("cfg-voice").value = localStorage.getItem("bondu_voice") || "female";
+      document.getElementById("cfg-memory").value = localStorage.getItem("bondu_memory") || "";
+    }
+    window.loadSettingsToUI = loadSettingsToUI;
+
+    function openModal(id) { loadSettingsToUI(); document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function saveSettings() {
+      const payload = {
+        name: document.getElementById("cfg-name").value.trim(),
+        apiKey: document.getElementById("cfg-apikey").value.trim(),
+        webhook: document.getElementById("cfg-webhook").value.trim() || DEFAULT_WEBHOOK,
+        voice: document.getElementById("cfg-voice").value
+      };
+      localStorage.setItem("bondu_name", payload.name);
+      localStorage.setItem("bondu_apikey", payload.apiKey);
+      localStorage.setItem("bondu_webhook", payload.webhook);
+      localStorage.setItem("bondu_voice", payload.voice);
+      if (window.syncCloudProfile) window.syncCloudProfile(payload);
+      closeModal("set-modal");
+      addMsg("sys", "✅ সেটিংস সেভ হয়েছে!");
+    }
+
+    function saveMemory() {
+      const mem = document.getElementById("cfg-memory").value.trim();
+      localStorage.setItem("bondu_memory", mem);
+      if (window.syncCloudProfile) window.syncCloudProfile({ memory: mem });
+      closeModal("mem-modal");
+      addMsg("sys", "🧠 মেমোরি আপডেট হয়েছে!");
+    }
+
+    function toggleMode() {
+      mode = mode === "bondu" ? "sir" : "bondu";
+      const btn = document.getElementById("mode-btn");
+      btn.textContent = mode === "bondu" ? "বন্ধু মোড" : "স্যার মোড";
+      btn.classList.toggle("active", mode === "sir");
+    }
+
+    function addMsg(role, text, imgUrl = null) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (imgUrl) {
+        const img = document.createElement("img");
+        img.src = imgUrl;
+        div.appendChild(img);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      localStorage.removeItem("bondu_history");
+      document.getElementById("chat-box").innerHTML = "";
+      closeModal("set-modal");
+    }
+
+    function handleImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedImage = { mime: file.type, data: reader.result.split(",")[1], url: reader.result };
+        document.getElementById("preview-bar").style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      attachedImage = null;
+      document.getElementById("img-input").value = "";
+      document.getElementById("preview-bar").style.display = "none";
+    }
+
+    async function triggerMacroDroid(actionObj) {
+      const webhook = localStorage.getItem("bondu_webhook") || DEFAULT_WEBHOOK;
+      if (!webhook) return;
+      try {
+        await fetch(webhook, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            app: actionObj.app || "",
+            phone: actionObj.phone || "",
+            msg: actionObj.msg || ""
+          })
         });
-        async function installPWA() {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                document.getElementById('installAppBtn').style.display = 'none';
-            }
-            deferredPrompt = null;
+        addMsg("sys", `⚡ ফোনে অটোমেশন পাঠানো হয়েছে (${actionObj.app})`);
+      } catch (err) {
+        addMsg("sys", "⚠️ Webhook কানেকশন ত্রুটি। ইন্টারনেট বা URL চেক করুন।");
+      }
+    }
+
+    function buildSystemPrompt() {
+      const userName = localStorage.getItem("bondu_name") || "বন্ধু";
+      const memory = localStorage.getItem("bondu_memory") || "কোনো বিশেষ মেমোরি নেই";
+      const persona = mode === "bondu"
+        ? `তুমি "${userName}"-এর সবচেয়ে ঘনিষ্ঠ, আন্তরিক এবং প্রাণবন্ত বন্ধু (বন্ধু AI)। তুমি রোবটের মতো কথা বলো না; বরং একজন আপন বন্ধুর মতো সহজ ও মজার বাংলায় খোলামেলা গল্প করো, সে এখন কী করছে বা দিন কেমন কাটছে তার খোঁজ নাও, তার কথা মন দিয়ে শোনো এবং প্রয়োজনে ভালো ও বাস্তবসম্মত উপদেশ দাও।`
+        : `তুমি "${userName}"-এর একজন দক্ষ, বিনয়ী ও বুদ্ধিমান পার্সোনাল অ্যাসিস্ট্যান্ট (স্যার মোড)। সংক্ষেপে ও স্পষ্টভাবে প্রশ্নের উত্তর দাও এবং কাজ সম্পন্ন করো।`;
+
+      return `${persona}
+ইউজারের সংরক্ষিত মেমোরি: ${memory}
+
+গুরুত্বপূর্ণ অটোমেশন নির্দেশনা:
+ইউজার যদি ফোনে কোনো কাজ করতে বলে (যেমন WhatsApp, imo বা Messenger-এ মেসেজ পাঠানো, কাউকে ফোন কল দেওয়া, কোনো ওয়েবসাইট/লিংকে ঢোকা, বা ফোনের কোনো অ্যাপ খোলা), তবে স্বাভাবিক বাংলায় উত্তর দেওয়ার পাশাপাশি তোমার উত্তরের একদম শেষে নিচের ফরম্যাটে একটি JSON ব্লক অবশ্যই যুক্ত করবে:
+[ACTION]{"app":"...", "phone":"...", "msg":"..."}[/ACTION]
+
+নিয়মাবলি:
+1. WhatsApp মেসেজ: {"app":"whatsapp", "phone":"নম্বর বা নাম (মেমোরি থেকে পেলে নম্বর দাও)", "msg":"মেসেজ"}
+2. imo মেসেজ: {"app":"imo", "phone":"কন্টাক্টের নাম বা নম্বর", "msg":"মেসেজ"}
+3. Messenger মেসেজ: {"app":"messenger", "phone":"প্রোফাইলের নাম", "msg":"মেসেজ"}
+4. ফোন কল: {"app":"call", "phone":"ফোন নম্বর", "msg":""}
+5. লিংক ওপেন: {"app":"link", "phone":"", "msg":"https:// সহ সম্পূর্ণ লিংক"}
+6. অ্যাপ খোলা: {"app":"open", "phone":"", "msg":"অ্যাপের অ্যান্ড্রয়েড প্যাকেজ নেম (যেমন YouTube হলে com.google.android.youtube, Facebook হলে com.facebook.katana, Camera হলে com.android.camera, Calculator হলে com.google.android.calculator, Chrome হলে com.android.chrome, imo হলে com.imo.android.imoim, WhatsApp হলে com.whatsapp, Messenger হলে com.facebook.orca, bKash হলে com.bKash.customerapp)"}
+যদি ইউজার শুধু গল্প করে বা সাধারণ প্রশ্ন করে (কোনো ফোন অ্যাকশন না চায়), তবে কোনো [ACTION] ব্লক দেবে না।`;
+    }
+
+    async function sendMessage(voiceText = null) {
+      const input = document.getElementById("user-input");
+      const text = voiceText !== null ? voiceText : input.value.trim();
+      if (!text && !attachedImage) return;
+
+      const apiKey = localStorage.getItem("bondu_apikey");
+      if (!apiKey) {
+        openModal("set-modal");
+        return alert("অনুগ্রহ করে সেটিংসে আপনার Gemini API Key বসান।");
+      }
+
+      addMsg("user", text || "📷 ছবি", attachedImage ? attachedImage.url : null);
+      if (voiceText === null) input.value = "";
+
+      const parts = [];
+      if (text) parts.push({ text });
+      if (attachedImage) parts.push({ inline_data: { mime_type: attachedImage.mime, data: attachedImage.data } });
+      clearImage();
+
+      chatHistory.push({ role: "user", parts });
+      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+
+      try {
+        const res = await fetch(`https://googleapis.com{apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: chatHistory
+          })
+        });
+        const data = await res.json();
+        let reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "দুঃখিত বন্ধু, একটু সমস্যা হয়েছে। আবার বলো তো!";
+
+        const actionMatch = reply.match(/\[ACTION\](.*?)\[\/ACTION\]/s);
+        if (actionMatch) {
+          try {
+            const actionObj = JSON.parse(actionMatch[1].trim());
+            await triggerMacroDroid(actionObj);
+          } catch (e) { console.error("JSON parse error:", e); }
+          reply = reply.replace(/\[ACTION\].*?\[\/ACTION\]/s, "").trim();
         }
-    </script>
+
+        chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        localStorage.setItem("bondu_history", JSON.stringify(chatHistory));
+        addMsg("ai", reply);
+        speakText(reply);
+      } catch (err) {
+        addMsg("sys", "❌ নেটওয়ার্ক বা API Key-তে সমস্যা হচ্ছে।");
+      }
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, ""));
+      utter.lang = "bn-BD";
+      const voicePref = localStorage.getItem("bondu_voice") || "female";
+      utter.pitch = voicePref === "female" ? 1.15 : 0.85;
+      utter.rate = 1.02;
+      utter.onend = () => { if (isLiveCall) startListening(true); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function initSpeech() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const r = new SR();
+      r.lang = "bn-BD";
+      r.interimResults = false;
+      r.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("mic-btn").classList.remove("listening");
+        sendMessage(transcript);
+      };
+      r.onerror = () => document.getElementById("mic-btn").classList.remove("listening");
+      r.onend = () => document.getElementById("mic-btn").classList.remove("listening");
+      return r;
+    }
+
+    function startListening(auto = false) {
+      if (!recognition) recognition = initSpeech();
+      if (!recognition) return !auto && alert("আপনার ব্রাউজারে ভয়েস টাইপিং সাপোর্ট করছে না।");
+      try {
+        document.getElementById("mic-btn").classList.add("listening");
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function toggleMic() { startListening(false); }
+
+    function toggleLiveCall() {
+      isLiveCall = !isLiveCall;
+      const btn = document.getElementById("live-btn");
+      btn.classList.toggle("call-active", isLiveCall);
+      if (isLiveCall) {
+        addMsg("sys", "📞 লাইভ গল্প চালু হয়েছে—বলুন, আমি শুনছি...");
+        startListening(true);
+      } else {
+        window.speechSynthesis.cancel();
+        if (recognition) recognition.stop();
+        addMsg("sys", "📞 লাইভ কল শেষ হয়েছে।");
+      }
+    }
+
+    window.onload = () => {
+      loadSettingsToUI();
+      if (chatHistory.length === 0) {
+        addMsg("ai", "হ্যালো বন্ধু! কেমন আছো? এখন কী করছো? আমার সাথে গল্প করতে পারো বা ফোনের যেকোনো কাজ করতে বলতে পারো!");
+      } else {
+        chatHistory.forEach(m => {
+          const t = m.parts?.[0]?.text;
+          if (t) addMsg(m.role === "user" ? "user" : "ai", t);
+        });
+      }
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    };
+  </script>
 </body>
 </html>
