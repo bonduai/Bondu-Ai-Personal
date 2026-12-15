@@ -257,24 +257,27 @@
       document.getElementById("preview-bar").style.display = "none";
     }
 
-    async function triggerMacroDroid(actionObj) {
+        async function triggerMacroDroid(actionObj) {
       let webhook = localStorage.getItem("bondu_webhook") || DEFAULT_WEBHOOK;
       if (webhook.length < 35) webhook = DEFAULT_WEBHOOK;
       try {
-        await fetch(webhook, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            app: actionObj.app || "",
-            phone: actionObj.phone || "",
-            msg: actionObj.msg || ""
-          })
+        const params = new URLSearchParams({
+          app: actionObj.app || "",
+          phone: actionObj.phone || "",
+          msg: actionObj.msg || ""
+        });
+        const finalUrl = webhook + (webhook.includes("?") ? "&" : "?") + params.toString();
+
+        await fetch(finalUrl, {
+          method: "GET",
+          mode: "no-cors"
         });
         addMsg("sys", "⚡ ফোনে অটোমেশন পাঠানো হয়েছে (" + actionObj.app + ")");
       } catch (err) {
         addMsg("sys", "⚠️ Webhook কানেকশন ত্রুটি।");
       }
     }
+
     function buildSystemPrompt() {
       const userName = localStorage.getItem("bondu_name") || "বন্ধু";
       const memory = localStorage.getItem("bondu_memory") || "কোনো বিশেষ মেমোরি নেই";
@@ -282,7 +285,7 @@
         ? "তুমি " + userName + "-এর সবচেয়ে ঘনিষ্ঠ, আন্তরিক এবং প্রাণবন্ত বন্ধু (বন্ধু AI)। তুমি রোবটের মতো কথা বলো না; বরং একজন আপন বন্ধুর মতো সহজ ও মজার বাংলায় খোলামেলা গল্প করো, সে এখন কী করছে বা দিন কেমন কাটছে তার খোঁজ নাও, তার কথা মন দিয়ে শোনো এবং প্রয়োজনে ভালো ও বাস্তবসম্মত উপদেশ দাও।"
         : "তুমি " + userName + "-এর একজন দক্ষ, বিনয়ী ও বুদ্ধিমান পার্সোনাল অ্যাসিস্ট্যান্ট (স্যার মোড)। সংক্ষেপে ও স্পষ্টভাবে প্রশ্নের উত্তর দাও এবং কাজ সম্পন্ন করো।";
 
-      return persona + "\nইউজারের সংরক্ষিত মেমোরি: " + memory + "\n\nগুরুত্বপূর্ণ অটোমেশন নির্দেশনা:\nইউজার যদি ফোনে কোনো কাজ করতে বলে (যেমন WhatsApp, imo বা Messenger-এ মেসেজ পাঠানো, কাউকে ফোন কল দেওয়া, কোনো ওয়েবসাইট/লিংকে ঢোকা, বা ফোনের কোনো অ্যাপ খোলা), তবে স্বাভাবিক বাংলায় উত্তর দেওয়ার পাশাপাশি তোমার উত্তরের একদম শেষে নিচের ফরম্যাটে একটি JSON ব্লক অবশ্যই যুক্ত করবে:\n[ACTION]{\"app\":\"...\", \"phone\":\"...\", \"msg\":\"...\"}[/ACTION]\n\nনিয়মাবলি:\n1. WhatsApp মেসেজ: {\"app\":\"whatsapp\", \"phone\":\"নম্বর বা নাম\", \"msg\":\"মেসেজ\"}\n2. imo মেসেজ: {\"app\":\"imo\", \"phone\":\"কন্টাক্টের নাম বা নম্বর\", \"msg\":\"মেসেজ\"}\n3. Messenger মেসেজ: {\"app\":\"messenger\", \"phone\":\"প্রোফাইলের নাম\", \"msg\":\"মেসেজ\"}\n4. ফোন কল: {\"app\":\"call\", \"phone\":\"ফোন নম্বর\", \"msg\":\"\"}\n5. লিংক ওপেন: {\"app\":\"link\", \"phone\":\"\", \"msg\":\"https:// সহ সম্পূর্ণ লিংক\"}\n6. অ্যাপ খোলা: {\"app\":\"open\", \"phone\":\"\", \"msg\":\"অ্যাপের অ্যান্ড্রয়েড প্যাকেজ নেম (YouTube: com.google.android.youtube, Facebook: com.facebook.katana, Camera: com.android.camera, Calculator: com.android.calculator, Chrome: com.android.chrome, imo: com.imo.android.imoim, WhatsApp: com.whatsapp, Messenger: com.facebook.orca, bKash: com.bKash.customerapp)\"}\nযদি ইউজার শুধু গল্প করে বা সাধারণ প্রশ্ন করে, তবে কোনো [ACTION] ব্লক দেবে না।";
+      return persona + "\nইউজারের সংরক্ষিত মেমোরি: " + memory + "\n\nগুরুত্বপূর্ণ অটোমেশন নির্দেশনা:\nইউজার যদি স্পষ্টভাবে ফোনে কোনো কাজ করতে বলে (যেমন WhatsApp, imo বা Messenger-এ মেসেজ পাঠানো, কাউকে ফোন কল দেওয়া, কোনো ওয়েবসাইট/লিংকে ঢোকা, ইউটিউবে গান/ভিডিও চালানো, বা ফোনের কোনো অ্যাপ খোলা), তবেই কেবল স্বাভাবিক বাংলায় উত্তর দেওয়ার পাশাপাশি তোমার উত্তরের একদম শেষে নিচের ফরম্যাটে একটি JSON ব্লক যুক্ত করবে:\n[ACTION]{\"app\":\"...\", \"phone\":\"...\", \"msg\":\"...\"}[/ACTION]\n\nনিয়মাবলি:\n1. WhatsApp মেসেজ: {\"app\":\"whatsapp\", \"phone\":\"নম্বর বা নাম\", \"msg\":\"মেসেজ\"}\n2. imo মেসেজ: {\"app\":\"imo\", \"phone\":\"কন্টাক্টের নাম বা নম্বর\", \"msg\":\"মেসেজ\"}\n3. Messenger মেসেজ: {\"app\":\"messenger\", \"phone\":\"প্রোফাইলের নাম\", \"msg\":\"মেসেজ\"}\n4. ফোন কল: {\"app\":\"call\", \"phone\":\"ফোন নম্বর\", \"msg\":\"\"}\n5. লিংক বা ইউটিউব গান/ভিডিও ওপেন: {\"app\":\"link\", \"phone\":\"\", \"msg\":\"https:// সহ সম্পূর্ণ লিংক (যেমন ইউটিউবে গান চাইলে https://youtube.comানের+নাম)\"}\n6. অ্যাপ খোলা: {\"app\":\"open\", \"phone\":\"\", \"msg\":\"অ্যাপের অ্যান্ড্রয়েড প্যাকেজ নেম (YouTube: com.google.android.youtube, Facebook: com.facebook.katana, Camera: com.android.camera, Calculator: com.android.calculator, Chrome: com.android.chrome, imo: com.imo.android.imoim, WhatsApp: com.whatsapp, Messenger: com.facebook.orca, bKash: com.bKash.customerapp)\"}\nসতর্কতা: ইউজার যদি শুধু সাধারণ গল্প করে, প্রশ্ন করে, বা 'Oky', 'হ্যাঁ', 'ঠিক আছে' জাতীয় কথা বলে, তবে কখনোই কোনো [ACTION] ব্লক দেবে না।";
     }
 
     async function sendMessage(voiceText = null) {
