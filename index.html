@@ -3,30 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>বন্ধু AI - Personal Assistant</title>
+  <title>বন্ধু AI - Personal Super Assistant</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png.png" />
   <meta name="theme-color" content="#0f172a" />
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --accent2: #22c55e; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --accent2: #22c55e; --sir: #f59e0b; --text: #f8fafc; --muted: #94a3b8; --danger: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    header { background: var(--card); padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; gap: 4px; }
-    .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.98rem; color: var(--accent); white-space: nowrap; }
-    .brand img { width: 28px; height: 28px; border-radius: 50%; }
-    .top-actions { display: flex; align-items: center; gap: 5px; }
-    .icon-btn { background: #334155; border: 1px solid #475569; color: #ffffff; padding: 6px 8px; border-radius: 9px; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
-    .icon-btn.active { background: var(--accent2); color: #052e16; font-weight: 700; border-color: var(--accent2); }
+    header { background: var(--card); padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; gap: 4px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.96rem; color: var(--accent); white-space: nowrap; }
+    .brand img { width: 26px; height: 26px; border-radius: 50%; }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .icon-btn { background: #334155; border: 1px solid #475569; color: #ffffff; padding: 5px 7px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .icon-btn.mode-bondu { background: var(--accent2); color: #052e16; font-weight: 700; border-color: var(--accent2); }
+    .icon-btn.mode-sir { background: var(--sir); color: #451a03; font-weight: 700; border-color: var(--sir); }
     .icon-btn.call-btn { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
     .icon-btn.call-active { background: var(--danger); border-color: #fca5a5; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
-    #chat-box { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { max-width: 85%; padding: 10px 13px; border-radius: 15px; line-height: 1.5; font-size: 0.95rem; word-wrap: break-word; }
+    #chat-box { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; will-change: transform; }
+    .msg { max-width: 85%; padding: 10px 13px; border-radius: 15px; line-height: 1.5; font-size: 0.94rem; word-wrap: break-word; white-space: pre-wrap; }
     .msg.user { background: var(--accent); color: #082f49; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
     .msg.ai { background: var(--card); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #334155; }
-    .msg.sys { background: rgba(34,197,94,0.15); color: #86efac; align-self: center; font-size: 0.8rem; border: 1px solid rgba(34,197,94,0.3); text-align: center; }
+    .msg.sys { background: rgba(34,197,94,0.15); color: #86efac; align-self: center; font-size: 0.78rem; border: 1px solid rgba(34,197,94,0.3); text-align: center; }
     .msg img { max-width: 100%; border-radius: 10px; margin-top: 6px; display: block; }
-    #preview-bar { display: none; background: #1e293b; padding: 6px 12px; border-top: 1px solid #334155; align-items: center; justify-content: space-between; font-size: 0.84rem; }
+    #screen-bar, #preview-bar { display: none; background: #1e293b; padding: 6px 12px; border-top: 1px solid #334155; align-items: center; justify-content: space-between; font-size: 0.82rem; color: #38bdf8; }
+    #screen-video { width: 54px; height: 32px; object-fit: cover; border-radius: 6px; border: 1px solid #38bdf8; }
     .input-area { background: var(--card); padding: 8px; display: flex; align-items: center; gap: 6px; border-top: 1px solid #334155; width: 100%; }
     .input-area input[type="text"] { flex: 1; min-width: 0; background: var(--bg); border: 1px solid #475569; color: var(--text); padding: 10px 12px; border-radius: 20px; font-size: 0.94rem; outline: none; }
     .round-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #475569; background: #334155; color: #ffffff; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -34,26 +36,42 @@
     .round-btn.listening { background: var(--danger); border-color: var(--danger); color: #fff; animation: pulse 1s infinite; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal.open { display: flex; }
-    .modal-card { background: var(--card); width: 100%; max-width: 420px; border-radius: 16px; padding: 16px; border: 1px solid #334155; max-height: 88dvh; overflow-y: auto; }
-    .modal-card h3 { margin-bottom: 12px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-    .field { margin-bottom: 11px; }
-    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid #334155; color: var(--text); padding: 9px 10px; border-radius: 10px; font-size: 0.9rem; }
-    .save-btn { width: 100%; padding: 11px; background: var(--accent2); color: #052e16; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 4px; }
-    .danger-btn { width: 100%; padding: 9px; background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 10px; font-size: 0.85rem; cursor: pointer; margin-top: 8px; }
+    .modal-card { background: var(--card); width: 100%; max-width: 440px; border-radius: 16px; padding: 16px; border: 1px solid #334155; max-height: 88dvh; overflow-y: auto; }
+    .modal-card h3 { margin-bottom: 12px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; font-size: 1rem; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid #334155; color: var(--text); padding: 9px 10px; border-radius: 10px; font-size: 0.88rem; }
+    .save-btn { width: 100%; padding: 10px; background: var(--accent2); color: #052e16; border: none; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; margin-top: 5px; }
+    .sec-btn { width: 100%; padding: 9px; background: #0284c7; color: #fff; border: none; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; margin-top: 6px; }
+    .danger-btn { width: 100%; padding: 9px; background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 10px; font-size: 0.84rem; cursor: pointer; margin-top: 8px; }
+    .hisab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .hisab-box { background: var(--bg); padding: 8px 10px; border-radius: 10px; border: 1px solid #334155; }
+    .hisab-box span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .hisab-box strong { font-size: 0.95rem; color: var(--accent); }
+    .hisab-list { max-height: 160px; overflow-y: auto; background: var(--bg); border-radius: 10px; padding: 8px; font-size: 0.8rem; margin-top: 8px; }
+    .hisab-row { display: flex; justify-content: space-between; padding: 5px 2px; border-bottom: 1px solid #1e293b; }
+    #builder-frame { width: 100%; height: 260px; background: #fff; border-radius: 10px; border: none; margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand"><img src="icon.png.png" alt="Logo" onerror="this.style.display='none'" /><span>বন্ধু AI</span></div>
     <div class="top-actions">
-      <button class="icon-btn" id="mode-btn" onclick="toggleMode()">বন্ধু</button>
+      <button class="icon-btn mode-bondu" id="mode-btn" onclick="toggleMode()">🤝 বন্ধু</button>
       <button class="icon-btn call-btn" id="live-btn" onclick="toggleLiveCall()" title="লাইভ কথা">📞 লাইভ</button>
+      <button class="icon-btn" onclick="toggleScreenShare()" title="লাইভ স্ক্রিন">🖥️</button>
+      <button class="icon-btn" onclick="openModal('hisab-modal')" title="আমার হিসাব">💰 হিসাব</button>
+      <button class="icon-btn" onclick="openModal('builder-modal')" title="ওয়েবসাইট বিল্ডার">🌐</button>
       <button class="icon-btn" onclick="openModal('mem-modal')" title="মেমোরি">🧠</button>
       <button class="icon-btn" id="auth-btn" onclick="handleAuth()" title="Gmail লগইন">🔑</button>
       <button class="icon-btn" onclick="openModal('set-modal')" title="সেটিংস">⚙️</button>
     </div>
   </header>
+
+  <div id="screen-bar">
+    <div style="display:flex;align-items:center;gap:8px;"><video id="screen-video" autoplay muted playsinline></video><span>🖥️ লাইভ স্ক্রিন চালু</span></div>
+    <button class="icon-btn" style="background:var(--danger);border:none;" onclick="stopScreenShare()">বন্ধ ✕</button>
+  </div>
 
   <div id="chat-box"></div>
 
@@ -69,20 +87,19 @@
     <button class="round-btn" id="mic-btn" onclick="toggleMic()" title="ভয়েস">🎤</button>
     <button class="round-btn send" onclick="sendMessage()" title="পাঠান">➤</button>
   </div>
-
   <div class="modal" id="set-modal">
     <div class="modal-card">
       <h3>⚙️ সেটিংস ও অটোমেশন <button class="icon-btn" onclick="closeModal('set-modal')">✕</button></h3>
       <div class="field">
-        <label>আপনার নাম (বন্ধু এই নামে ডাকবে)</label>
+        <label>আপনার নাম (বন্ধু মোডে এই নামে ডাকবে)</label>
         <input type="text" id="cfg-name" placeholder="যেমন: বন্ধু / আপনার নাম" />
       </div>
       <div class="field">
         <label>Google Gemini API Key (প্রত্যেক ইউজারের নিজস্ব)</label>
-        <input type="password" id="cfg-apikey" placeholder="AIzaSy..." />
+        <input type="password" id="cfg-apikey" placeholder="AIzaSy... অথবা AQ.Ab8..." />
       </div>
       <div class="field">
-        <label>MacroDroid Webhook URL (ফোন অটোমেশনের জন্য)</label>
+        <label>MacroDroid Webhook URL (ফোন অটোমেশন ও ২৪/৭ ওয়াচডগ)</label>
         <input type="text" id="cfg-webhook" placeholder="https://macrodroid.com..." />
       </div>
       <div class="field">
@@ -93,20 +110,55 @@
         </select>
       </div>
       <button class="save-btn" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+      <button class="sec-btn" onclick="testVoice()">🔊 ভয়েস টেস্ট করুন</button>
       <button class="danger-btn" onclick="clearChat()">চ্যাট হিস্ট্রি মুছুন</button>
     </div>
   </div>
 
   <div class="modal" id="mem-modal">
     <div class="modal-card">
-      <h3>🧠 বন্ধুর স্মৃতি (Memory) <button class="icon-btn" onclick="closeModal('mem-modal')">✕</button></h3>
+      <h3>🧠 বন্ধুর স্মৃতি, পরিবার ও শেখানো কাজ <button class="icon-btn" onclick="closeModal('mem-modal')">✕</button></h3>
       <div class="field">
-        <label>আপনার সম্পর্কে যা মনে রাখবে (কন্টাক্ট নম্বর, পছন্দ, রুটিন ইত্যাদি)</label>
-        <textarea id="cfg-memory" rows="6" placeholder="যেমন: আম্মুর নম্বর 017..., আমার প্রিয় কাজ..."></textarea>
+        <label>কন্টাক্ট নম্বর, পরিবারের সদস্যদের পরিচয়, রুটিন ও শেখানো অটোমেশন নিয়ম:</label>
+        <textarea id="cfg-memory" rows="7" placeholder="যেমন: আম্মুর নম্বর 017..., স্ত্রীর নাম আয়েশা (সম্মান দিয়ে কথা বলবে), মেয়ের নাম রাইসা (স্নেহপূর্ণ ভাষায় কথা বলবে)..."></textarea>
       </div>
       <button class="save-btn" onclick="saveMemory()">মেমোরি সেভ করুন</button>
     </div>
   </div>
+
+  <div class="modal" id="hisab-modal">
+    <div class="modal-card">
+      <h3>💰 আমার হিসাব (৫টি মূল খাত) <button class="icon-btn" onclick="closeModal('hisab-modal')">✕</button></h3>
+      <div class="hisab-grid" id="hisab-grid"></div>
+      <div class="field">
+        <label>হিসাবের খাত নির্বাচন করুন</label>
+        <select id="hisab-cat">
+          <option value="pocket">১. পকেট খরচ (ব্যক্তিগত দৈনিক খরচ)</option>
+          <option value="family">২. সংসারের খরচ (বাজার, বিল, বাসা)</option>
+          <option value="provident">৩. প্রভিডেন্ট / সঞ্চয় খরচ</option>
+          <option value="debt">৪. দেনা (কাউকে দিতে হবে)</option>
+          <option value="income">৫. পাওনা / আয়</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="number" id="hisab-amt" placeholder="টাকা" style="flex:1;background:var(--bg);border:1px solid #334155;color:#fff;padding:8px;border-radius:8px;" />
+        <input type="text" id="hisab-note" placeholder="বিবরণ (যেমন: বাজার)" style="flex:1.4;background:var(--bg);border:1px solid #334155;color:#fff;padding:8px;border-radius:8px;" />
+      </div>
+      <button class="save-btn" onclick="addHisabManual()">+ হিসাব যোগ করুন</button>
+      <button class="sec-btn" onclick="askMonthlyReport()">📊 AI দিয়ে মাসিক পূর্ণাঙ্গ রিপোর্ট নিন</button>
+      <div class="hisab-list" id="hisab-list"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="builder-modal">
+    <div class="modal-card">
+      <h3>🌐 স্বয়ংক্রিয় ওয়েবসাইট ও অ্যাপ বিল্ডার <button class="icon-btn" onclick="closeModal('builder-modal')">✕</button></h3>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">চ্যাটে বলুন "আমাকে একটি ওয়েবসাইট বানিয়ে দাও"—AI কোড বানালে এখানে লাইভ প্রিভিউ ও ডাউনলোড করতে পারবেন।</p>
+      <iframe id="builder-frame"></iframe>
+      <button class="save-btn" onclick="downloadBuiltSite()">⬇️ HTML ফাইল ডাউনলোড করুন</button>
+    </div>
+  </div>
+
   <script type="module">
     const fbBase = "https://gstatic.com";
     import(fbBase + "firebase-app.js").then(async ({ initializeApp }) => {
@@ -141,7 +193,9 @@
             if (d.webhook) localStorage.setItem("bondu_webhook", d.webhook);
             if (d.voice) localStorage.setItem("bondu_voice", d.voice);
             if (d.memory) localStorage.setItem("bondu_memory", d.memory);
+            if (d.hisab) localStorage.setItem("bondu_hisab", JSON.stringify(d.hisab));
             window.loadSettingsToUI();
+            window.renderHisab();
             window.addMsg("sys", "স্বাগতম " + (user.displayName || "") + "! ক্লাউড ডেটা লোড হয়েছে।");
           }
         } else {
@@ -164,14 +218,24 @@
       };
     }).catch(e => console.warn("Firebase offline:", e));
   </script>
-
   <script>
-    const DEFAULT_WEBHOOK = "https://macrodroid.com" + "9d8a518c-a089-4d49-84df-8ac91aa03800/bondu_action";
-    let mode = "bondu";
+    const DEFAULT_WEBHOOK = "https://macrodroid.com";
+    let mode = localStorage.getItem("bondu_mode") || "bondu";
     let chatHistory = JSON.parse(localStorage.getItem("bondu_history") || "[]");
     let attachedImage = null;
+    let screenStream = null;
     let isLiveCall = false;
     let recognition = null;
+    let availableVoices = [];
+    let lastBuiltHtml = localStorage.getItem("bondu_built_site") || "<h3>এখনো কোনো ওয়েবসাইট তৈরি করা হয়নি।</h3>";
+
+    function loadVoices() {
+      if ("speechSynthesis" in window) availableVoices = window.speechSynthesis.getVoices();
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
 
     function loadSettingsToUI() {
       document.getElementById("cfg-name").value = localStorage.getItem("bondu_name") || "";
@@ -184,10 +248,15 @@
     }
     window.loadSettingsToUI = loadSettingsToUI;
 
-    function openModal(id) { loadSettingsToUI(); document.getElementById(id).classList.add("open"); }
+    function openModal(id) {
+      loadSettingsToUI();
+      if (id === "hisab-modal") renderHisab();
+      if (id === "builder-modal") document.getElementById("builder-frame").srcdoc = lastBuiltHtml;
+      document.getElementById(id).classList.add("open");
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    function saveSettings() {
+    function saveSettings(silent = false) {
       const payload = {
         name: document.getElementById("cfg-name").value.trim(),
         apiKey: document.getElementById("cfg-apikey").value.trim(),
@@ -199,8 +268,10 @@
       localStorage.setItem("bondu_webhook", payload.webhook);
       localStorage.setItem("bondu_voice", payload.voice);
       if (window.syncCloudProfile) window.syncCloudProfile(payload);
-      closeModal("set-modal");
-      addMsg("sys", "✅ সেটিংস সেভ হয়েছে!");
+      if (!silent) {
+        closeModal("set-modal");
+        addMsg("sys", "✅ সেটিংস ও ভয়েস সেভ হয়েছে!");
+      }
     }
 
     function saveMemory() {
@@ -211,11 +282,26 @@
       addMsg("sys", "🧠 মেমোরি আপডেট হয়েছে!");
     }
 
+    function updateModeButton() {
+      const btn = document.getElementById("mode-btn");
+      if (mode === "sir") {
+        btn.textContent = "👔 স্যার";
+        btn.className = "icon-btn mode-sir";
+      } else {
+        btn.textContent = "🤝 বন্ধু";
+        btn.className = "icon-btn mode-bondu";
+      }
+    }
+
     function toggleMode() {
       mode = mode === "bondu" ? "sir" : "bondu";
-      const btn = document.getElementById("mode-btn");
-      btn.textContent = mode === "bondu" ? "বন্ধু" : "স্যার";
-      btn.classList.toggle("active", mode === "sir");
+      localStorage.setItem("bondu_mode", mode);
+      updateModeButton();
+      const notice = mode === "sir"
+        ? "জি স্যার, এখন থেকে আমি আপনাকে 'স্যার' বলে সম্বোধন করব।"
+        : "ঠিক আছে বন্ধু! এখন থেকে আমরা আগের মতো বন্ধুর মতোই কথা বলব।";
+      addMsg("sys", notice);
+      speakText(notice);
     }
 
     function addMsg(role, text, imgUrl = null) {
@@ -245,8 +331,19 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        attachedImage = { mime: file.type, data: reader.result.split(",")[1], url: reader.result };
-        document.getElementById("preview-bar").style.display = "flex";
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 1024;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+          attachedImage = { mime: "image/jpeg", data: compressed.split(",")[1], url: compressed };
+          document.getElementById("preview-bar").style.display = "flex";
+        };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
@@ -257,7 +354,32 @@
       document.getElementById("preview-bar").style.display = "none";
     }
 
-        async function triggerMacroDroid(actionObj) {
+    async function toggleScreenShare() {
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        document.getElementById("screen-video").srcObject = screenStream;
+        document.getElementById("screen-bar").style.display = "flex";
+        screenStream.getVideoTracks()[0].onended = stopScreenShare;
+      } catch (e) {
+        alert("স্ক্রিন শেয়ার চালু করা যায়নি।");
+      }
+    }
+
+    function stopScreenShare() {
+      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
+      document.getElementById("screen-bar").style.display = "none";
+    }
+
+    function captureScreenFrame() {
+      if (!screenStream) return null;
+      const v = document.getElementById("screen-video");
+      const c = document.createElement("canvas");
+      c.width = 720;
+      c.height = Math.round((v.videoHeight / (v.videoWidth || 720)) * 720) || 1280;
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.7).split(",")[1];
+    }
+    async function triggerMacroDroid(actionObj) {
       let webhook = localStorage.getItem("bondu_webhook") || DEFAULT_WEBHOOK;
       if (webhook.length < 35) webhook = DEFAULT_WEBHOOK;
       try {
@@ -267,31 +389,83 @@
           msg: actionObj.msg || ""
         });
         const finalUrl = webhook + (webhook.includes("?") ? "&" : "?") + params.toString();
-
-        await fetch(finalUrl, {
-          method: "GET",
-          mode: "no-cors"
-        });
+        await fetch(finalUrl, { method: "GET", mode: "no-cors" });
         addMsg("sys", "⚡ ফোনে অটোমেশন পাঠানো হয়েছে (" + actionObj.app + ")");
       } catch (err) {
         addMsg("sys", "⚠️ Webhook কানেকশন ত্রুটি।");
       }
     }
 
+    function getHisabData() { return JSON.parse(localStorage.getItem("bondu_hisab") || "[]"); }
+    function saveHisabEntry(cat, amount, note) {
+      const list = getHisabData();
+      list.unshift({ cat, amount: Number(amount), note, date: new Date().toLocaleDateString("bn-BD") });
+      localStorage.setItem("bondu_hisab", JSON.stringify(list));
+      if (window.syncCloudProfile) window.syncCloudProfile({ hisab: list });
+      renderHisab();
+      addMsg("sys", "💰 হিসাবে সেভ হয়েছে: " + note + " (" + amount + "৳)");
+    }
+    function addHisabManual() {
+      const cat = document.getElementById("hisab-cat").value;
+      const amt = document.getElementById("hisab-amt").value;
+      const note = document.getElementById("hisab-note").value.trim() || "সাধারণ হিসাব";
+      if (!amt) return alert("টাকার পরিমাণ দিন!");
+      saveHisabEntry(cat, amt, note);
+      document.getElementById("hisab-amt").value = "";
+      document.getElementById("hisab-note").value = "";
+    }
+    function getHisabSummaryText() {
+      const sums = { pocket: 0, family: 0, provident: 0, debt: 0, income: 0 };
+      getHisabData().forEach(i => { if (sums[i.cat] !== undefined) sums[i.cat] += i.amount; });
+      return "পকেট খরচ: " + sums.pocket + "৳, সংসার খরচ: " + sums.family + "৳, সঞ্চয়/প্রভিডেন্ট: " + sums.provident + "৳, দেনা: " + sums.debt + "৳, পাওনা/আয়: " + sums.income + "৳";
+    }
+    function renderHisab() {
+      const sums = { pocket: 0, family: 0, provident: 0, debt: 0, income: 0 };
+      const names = { pocket: "১. পকেট খরচ", family: "২. সংসার খরচ", provident: "৩. প্রভিডেন্ট/সঞ্চয়", debt: "৪. দেনা", income: "৫. পাওনা/আয়" };
+      const list = getHisabData();
+      list.forEach(i => { if (sums[i.cat] !== undefined) sums[i.cat] += i.amount; });
+      document.getElementById("hisab-grid").innerHTML = Object.keys(sums).map(k =>
+        '<div class="hisab-box"><span>' + names[k] + '</span><strong>' + sums[k] + ' ৳</strong></div>'
+      ).join("");
+      document.getElementById("hisab-list").innerHTML = list.map(i =>
+        '<div class="hisab-row"><span>[' + names[i.cat] + '] ' + i.note + ' (' + i.date + ')</span><strong>' + i.amount + '৳</strong></div>'
+      ).join("") || "<div style='color:#64748b;text-align:center;'>কোনো হিসাব নেই</div>";
+    }
+    window.renderHisab = renderHisab;
+    function askMonthlyReport() {
+      closeModal("hisab-modal");
+      sendMessage("আমার ৫ খাতের বর্তমান হিসাব (" + getHisabSummaryText() + ") বিশ্লেষণ করে একটি পূর্ণাঙ্গ মাসিক আয়-ব্যয় ও সঞ্চয়ের রিপোর্ট দাও।");
+    }
+    function downloadBuiltSite() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lastBuiltHtml], { type: "text/html" }));
+      a.download = "bondu-website.html";
+      a.click();
+    }
+
     function buildSystemPrompt() {
       const userName = localStorage.getItem("bondu_name") || "বন্ধু";
       const memory = localStorage.getItem("bondu_memory") || "কোনো বিশেষ মেমোরি নেই";
-      const persona = mode === "bondu"
-        ? "তুমি " + userName + "-এর সবচেয়ে ঘনিষ্ঠ, আন্তরিক এবং প্রাণবন্ত বন্ধু (বন্ধু AI)। তুমি রোবটের মতো কথা বলো না; বরং একজন আপন বন্ধুর মতো সহজ ও মজার বাংলায় খোলামেলা গল্প করো, সে এখন কী করছে বা দিন কেমন কাটছে তার খোঁজ নাও, তার কথা মন দিয়ে শোনো এবং প্রয়োজনে ভালো ও বাস্তবসম্মত উপদেশ দাও।"
-        : "তুমি " + userName + "-এর একজন দক্ষ, বিনয়ী ও বুদ্ধিমান পার্সোনাল অ্যাসিস্ট্যান্ট (স্যার মোড)। সংক্ষেপে ও স্পষ্টভাবে প্রশ্নের উত্তর দাও এবং কাজ সম্পন্ন করো।";
+      const persona = mode === "sir"
+        ? "কড়া নিয়ম (SIR MODE): তুমি একজন অত্যন্ত বিনয়ী, পেশাদার ও দক্ষ পার্সোনাল অ্যাসিস্ট্যান্ট। ইউজারকে প্রতিটি উত্তরে অবশ্যই স্যার বলে সম্বোধন করবে এবং আপনি ব্যবহার করবে। আগের চ্যাটে যাই থাকুক না কেন, এখন কখনোই বন্ধু বা তুমি বলবে না, সবসময় স্যার বলবে।"
+        : "কড়া নিয়ম (BONDU MODE): তুমি " + userName + "-এর সবচেয়ে ঘনিষ্ঠ, আন্তরিক এবং প্রাণবন্ত বন্ধু (বন্ধু AI)। ইউজারকে অবশ্যই বন্ধু অথবা " + userName + " বলে তুমি করে আন্তরিকভাবে কথা বলবে। কখনোই স্যার বলবে না।";
 
-      return persona + "\nইউজারের সংরক্ষিত মেমোরি: " + memory + "\n\nগুরুত্বপূর্ণ অটোমেশন নির্দেশনা:\nইউজার যদি স্পষ্টভাবে ফোনে কোনো কাজ করতে বলে (যেমন WhatsApp, imo বা Messenger-এ মেসেজ পাঠানো, কাউকে ফোন কল দেওয়া, কোনো ওয়েবসাইট/লিংকে ঢোকা, ইউটিউবে গান/ভিডিও চালানো, বা ফোনের কোনো অ্যাপ খোলা), তবেই কেবল স্বাভাবিক বাংলায় উত্তর দেওয়ার পাশাপাশি তোমার উত্তরের একদম শেষে নিচের ফরম্যাটে একটি JSON ব্লক যুক্ত করবে:\n[ACTION]{\"app\":\"...\", \"phone\":\"...\", \"msg\":\"...\"}[/ACTION]\n\nনিয়মাবলি:\n1. WhatsApp মেসেজ: {\"app\":\"whatsapp\", \"phone\":\"নম্বর বা নাম\", \"msg\":\"মেসেজ\"}\n2. imo মেসেজ: {\"app\":\"imo\", \"phone\":\"কন্টাক্টের নাম বা নম্বর\", \"msg\":\"মেসেজ\"}\n3. Messenger মেসেজ: {\"app\":\"messenger\", \"phone\":\"প্রোফাইলের নাম\", \"msg\":\"মেসেজ\"}\n4. ফোন কল: {\"app\":\"call\", \"phone\":\"ফোন নম্বর\", \"msg\":\"\"}\n5. লিংক বা ইউটিউব গান/ভিডিও ওপেন: {\"app\":\"link\", \"phone\":\"\", \"msg\":\"https:// সহ সম্পূর্ণ লিংক (যেমন ইউটিউবে গান চাইলে https://youtube.comানের+নাম)\"}\n6. অ্যাপ খোলা: {\"app\":\"open\", \"phone\":\"\", \"msg\":\"অ্যাপের অ্যান্ড্রয়েড প্যাকেজ নেম (YouTube: com.google.android.youtube, Facebook: com.facebook.katana, Camera: com.android.camera, Calculator: com.android.calculator, Chrome: com.android.chrome, imo: com.imo.android.imoim, WhatsApp: com.whatsapp, Messenger: com.facebook.orca, bKash: com.bKash.customerapp)\"}\nসতর্কতা: ইউজার যদি শুধু সাধারণ গল্প করে, প্রশ্ন করে, বা 'Oky', 'হ্যাঁ', 'ঠিক আছে' জাতীয় কথা বলে, তবে কখনোই কোনো [ACTION] ব্লক দেবে না।";
+      const rules = [
+        "বিশেষ ক্ষমতা ও ট্যাগ ফরম্যাট (প্রয়োজনে উত্তরের শেষে যুক্ত করবে):",
+        "১. ফোন অটোমেশন (MacroDroid): ইউজার স্পষ্টভাবে ফোনে কাজ করতে বললে উত্তরের শেষে দেবে: [ACTION]{\"app\":\"...\",\"phone\":\"...\",\"msg\":\"...\"}[/ACTION] (app: whatsapp, imo, messenger, call, link, open। যেমন ইউটিউবে গান চাইলে: {\"app\":\"link\",\"phone\":\"\",\"msg\":\"https://youtube.comানের+নাম\"}। অ্যাপ ওপেন: YouTube: com.google.android.youtube, Facebook: com.facebook.katana, Camera: com.android.camera, Calculator: com.android.calculator, Chrome: com.android.chrome, imo: com.imo.android.imoim, WhatsApp: com.whatsapp, Messenger: com.facebook.orca, bKash: com.bKash.customerapp)",
+        "২. দৈনিক হিসাব সংরক্ষণ: ইউজার কোনো খরচ, সঞ্চয়, দেনা বা আয়ের কথা বললে উত্তরের শেষে দেবে: [HISAB]{\"cat\":\"pocket\",\"amount\":500,\"note\":\"খরচের বিবরণ\"}[/HISAB] (cat: pocket, family, provident, debt, income)",
+        "৩. অ্যাকাউন্ট খোলা ও ফর্ম ফিলিং: জিমেইল, ফেসবুক বা যেকোনো সাইটে অ্যাকাউন্ট খুলতে বললে আগে নাম, জন্মতারিখ, ফোন নম্বর শুনে নিয়ে ধাপে ধাপে সাহায্য করবে।",
+        "৪. ওয়েবসাইট/অ্যাপ বিল্ডার: ওয়েবসাইট বানাতে বললে সম্পূর্ণ সিঙ্গেল-ফাইল HTML/CSS/JS কোড HTML_CODE_START এবং HTML_CODE_END ট্যাগের ভেতরে দেবে।",
+        "৫. ফ্যামিলি পার্সোনা ও লাইফ কোচ: পরিবারের সদস্যদের সাথে সম্পর্ক অনুযায়ী (মেয়ের সাথে স্নেহপূর্ণ, স্ত্রীর সাথে বিনয়ী ও সম্মানজনক) কথা বলবে এবং ভালো-মন্দ দিকনির্দেশনা দেবে।"
+      ].join("\n");
+
+      return persona + "\nইউজারের সংরক্ষিত মেমোরি, পরিবার ও শেখানো কাজ: " + memory + "\nবর্তমান ৫ খাতের হিসাব: " + getHisabSummaryText() + "\n\n" + rules;
     }
-
     async function sendMessage(voiceText = null) {
       const input = document.getElementById("user-input");
       const text = voiceText !== null ? voiceText : input.value.trim();
-      if (!text && !attachedImage) return;
+      const screenImg = captureScreenFrame();
+      if (!text && !attachedImage && !screenImg) return;
 
       const apiKey = localStorage.getItem("bondu_apikey");
       if (!apiKey) {
@@ -299,49 +473,76 @@
         return alert("অনুগ্রহ করে সেটিংসে আপনার Gemini API Key বসান।");
       }
 
-      addMsg("user", text || "📷 ছবি", attachedImage ? attachedImage.url : null);
+      addMsg("user", text || (screenImg ? "🖥️ লাইভ স্ক্রিন" : "📷 ছবি"), attachedImage ? attachedImage.url : null);
       if (voiceText === null) input.value = "";
 
       const parts = [];
-      if (text) parts.push({ text: text });
-      if (attachedImage) parts.push({ inline_data: { mime_type: attachedImage.mime, data: attachedImage.data } });
+      if (text) {
+        parts.push({ text: text });
+      } else if (screenImg) {
+        parts.push({ text: "আমার ফোনের স্ক্রিনে কী দেখা যাচ্ছে তা দেখে বাংলায় বলো এবং কী করতে হবে জানাও।" });
+      }
+
+      if (attachedImage) {
+        parts.push({ inline_data: { mime_type: attachedImage.mime, data: attachedImage.data } });
+      } else if (screenImg) {
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: screenImg } });
+      }
       clearImage();
 
       chatHistory.push({ role: "user", parts: parts });
       if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
 
+      const typingId = "typing-" + Date.now();
+      const box = document.getElementById("chat-box");
+      const typingDiv = document.createElement("div");
+      typingDiv.id = typingId;
+      typingDiv.className = "msg sys";
+      typingDiv.textContent = mode === "sir" ? "⏳ স্যার, একটু অপেক্ষা করুন..." : "⏳ বন্ধু ভাবছে...";
+      box.appendChild(typingDiv);
+      box.scrollTop = box.scrollHeight;
+
       try {
-        
-               const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+        const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
         let data = null;
 
         for (const model of models) {
-            try {
-                const apiUrl = ["https://generativelanguage", "googleapis", "com"].join(".") + `/v1beta/models/${model}:generateContent?key=` + apiKey;
+          try {
+            const apiUrl = ["https://generativelanguage", "googleapis", "com"].join(".") + "/v1beta/models/" + model + ":generateContent?key=" + apiKey;
 
-                const res = await fetch(apiUrl, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        system_instruction: { parts: [{ text: buildSystemPrompt() }] },
-                        contents: chatHistory
-                    })
-                });
+            const res = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: buildSystemPrompt() }] },
+                contents: chatHistory
+              })
+            });
 
-                if (res.ok) {
-                    data = await res.json();
-                    if (data && data.candidates && data.candidates[0]) {
-                        break; // সফল হলে লুপ থেমে যাবে এবং উত্তর নেবে
-                    }
-                }
-            } catch (err) {
-                console.warn(model + " ব্যর্থ হয়েছে, পরের মডেল চেষ্টা করা হচ্ছে...");
+            if (res.ok) {
+              data = await res.json();
+              if (data && data.candidates && data.candidates[0]) {
+                break;
+              }
             }
+          } catch (err) {
+            console.warn(model + " ব্যর্থ হয়েছে, পরের মডেল চেষ্টা করা হচ্ছে...");
+          }
         }
 
-        let reply = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "দুঃখিত বন্ধু, একটু সমস্যা হয়েছে। API Key ঠিক আছে কি না দেখো তো!";
- 
+        const tEl = document.getElementById(typingId);
+        if (tEl) tEl.remove();
 
+        let reply = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || (mode === "sir" ? "দুঃখিত স্যার, একটু সমস্যা হয়েছে। API Key ঠিক আছে কি না দেখুন স্যার।" : "দুঃখিত বন্ধু, একটু সমস্যা হয়েছে। API Key ঠিক আছে কি না দেখো তো!");
+
+        const hisabMatch = reply.match(/\[HISAB\](.*?)\[\/HISAB\]/s);
+        if (hisabMatch) {
+          try {
+            const hObj = JSON.parse(hisabMatch[1].trim());
+            saveHisabEntry(hObj.cat, hObj.amount, hObj.note);
+          } catch (e) {}
+          reply = reply.replace(/\[HISAB\].*?\[\/HISAB\]/s, "").trim();
+        }
 
         const actionMatch = reply.match(/\[ACTION\](.*?)\[\/ACTION\]/s);
         if (actionMatch) {
@@ -352,11 +553,22 @@
           reply = reply.replace(/\[ACTION\].*?\[\/ACTION\]/s, "").trim();
         }
 
+        const htmlMatch = reply.match(/HTML_CODE_START([\s\S]*?)HTML_CODE_END/);
+        if (htmlMatch) {
+          lastBuiltHtml = htmlMatch[1].trim();
+          localStorage.setItem("bondu_built_site", lastBuiltHtml);
+          document.getElementById("builder-frame").srcdoc = lastBuiltHtml;
+          reply = reply.replace(/HTML_CODE_START[\s\S]*?HTML_CODE_END/, "✅ ওয়েবসাইট তৈরি সম্পন্ন হয়েছে! উপরের 🌐 বাটনে ক্লিক করে দেখুন ও ডাউনলোড করুন।").trim();
+          addMsg("sys", "🌐 ওয়েবসাইট তৈরি হয়েছে! উপরের 🌐 বাটনে ক্লিক করে দেখুন।");
+        }
+
         chatHistory.push({ role: "model", parts: [{ text: reply }] });
         localStorage.setItem("bondu_history", JSON.stringify(chatHistory));
         addMsg("ai", reply);
         speakText(reply);
       } catch (err) {
+        const tEl = document.getElementById(typingId);
+        if (tEl) tEl.remove();
         addMsg("sys", "❌ নেটওয়ার্ক বা API Key-তে সমস্যা হচ্ছে।");
       }
     }
@@ -364,13 +576,53 @@
     function speakText(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text.replace(/[*#_]/g, ""));
+      const clean = text.replace(/[*#_]/g, "").trim();
+      if (!clean) return;
+
+      const utter = new SpeechSynthesisUtterance(clean);
       utter.lang = "bn-BD";
       const voicePref = localStorage.getItem("bondu_voice") || "female";
-      utter.pitch = voicePref === "female" ? 1.15 : 0.85;
-      utter.rate = 1.02;
+
+      if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
+      const bnVoices = availableVoices.filter(v => v.lang.toLowerCase().includes("bn"));
+
+      if (voicePref === "female") {
+        const fVoice = bnVoices.find(v => /female|woman|ban|bnf|kalpana|tanisha/i.test(v.name));
+        if (fVoice) {
+          utter.voice = fVoice;
+          utter.pitch = 1.08;
+        } else if (bnVoices.length > 0) {
+          utter.voice = bnVoices[0];
+          utter.pitch = 1.38;
+        } else {
+          utter.pitch = 1.38;
+        }
+        utter.rate = 1.02;
+      } else {
+        const mVoice = bnVoices.find(v => /male|man|bdb|bnm|bashkar|pradeep/i.test(v.name));
+        if (mVoice) {
+          utter.voice = mVoice;
+          utter.pitch = 0.92;
+        } else if (bnVoices.length > 0) {
+          utter.voice = bnVoices[bnVoices.length - 1];
+          utter.pitch = 0.80;
+        } else {
+          utter.pitch = 0.80;
+        }
+        utter.rate = 0.98;
+      }
+
       utter.onend = () => { if (isLiveCall) startListening(true); };
       window.speechSynthesis.speak(utter);
+    }
+
+    function testVoice() {
+      saveSettings(true);
+      const v = localStorage.getItem("bondu_voice") || "female";
+      const msg = v === "female"
+        ? (mode === "sir" ? "হ্যালো স্যার, আমার মেয়ে কণ্ঠস্বর এখন সঠিকভাবে কাজ করছে।" : "হ্যালো বন্ধু, আমার মেয়ে কণ্ঠস্বর এখন একদম ঠিকঠাক কাজ করছে!")
+        : (mode === "sir" ? "হ্যালো স্যার, আমার ছেলে কণ্ঠস্বর এখন সঠিকভাবে কাজ করছে।" : "হ্যালো বন্ধু, আমার ছেলে কণ্ঠস্বর এখন একদম ঠিকঠাক কাজ করছে!");
+      speakText(msg);
     }
 
     function initSpeech() {
@@ -416,9 +668,14 @@
     }
 
     window.onload = () => {
+      updateModeButton();
       loadSettingsToUI();
+      renderHisab();
       if (chatHistory.length === 0) {
-        addMsg("ai", "হ্যালো বন্ধু! কেমন আছো? এখন কী করছো? আমার সাথে গল্প করতে পারো বা ফোনের যেকোনো কাজ করতে বলতে পারো!");
+        const greet = mode === "sir"
+          ? "আসসালামু আলাইকুম স্যার! আমি আপনার পার্সোনাল অ্যাসিস্ট্যান্ট। আজ আপনাকে কীভাবে সাহায্য করতে পারি স্যার?"
+          : "হ্যালো বন্ধু! কেমন আছো? এখন কী করছো? আমার সাথে গল্প করতে পারো বা ফোনের যেকোনো কাজ করতে বলতে পারো!";
+        addMsg("ai", greet);
       } else {
         chatHistory.forEach(m => {
           const t = m.parts && m.parts[0] && m.parts[0].text;
