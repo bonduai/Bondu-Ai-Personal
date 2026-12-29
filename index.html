@@ -392,23 +392,24 @@ async function sendMessage() {
     if (actionMatch) triggerMacroDroid(actionMatch[1]);
 }
 
-async function callGeminiWithFallback(apiKey, systemPrompt, userText, imgBase64) {
-    const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+async function callGeminiWithFallback(apiKey, systemPrompt, userText, imgBase64) {    const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
     const parts = [{ text: systemPrompt + "\n\nইউজার: " + userText }];
     if (imgBase64) parts.push({ inline_data: { mime_type: "image/jpeg", data: imgBase64.split(",")[1] } });
 
+    let lastErr = "";
     for (let model of models) {
         try {
-            
-const host = "generativelanguage" + ".googleapis.com";
-const url = "https://" + host + "/v1beta/models/" + model + ":generateContent?key=" + apiKey;
-
+            const host = "generativelanguage" + ".googleapis.com";
+            const url = "https://" + host + "/v1beta/models/" + model + ":generateContent?key=" + apiKey.trim();
             const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] }) });
             const data = await res.json();
             if (data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text) return data.candidates[0].content.parts[0].text;
-        } catch (e) { console.log(model + " failed"); }
+            if (data.error) lastErr = data.error.message;
+        } catch (e) { lastErr = e.message; }
     }
-    return "দুঃখিত, সার্ভারে সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট বা API Key চেক করো।";
+    return "সমস্যা: " + (lastErr || "সার্ভারে সংযোগ পাওয়া যাচ্ছে না।");
+
+    
 }
 
 function triggerMacroDroid(paramStr) {
