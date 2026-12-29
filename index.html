@@ -399,7 +399,10 @@ async function callGeminiWithFallback(apiKey, systemPrompt, userText, imgBase64)
 
     for (let model of models) {
         try {
-            const url = "https://googleapis.com" + model + ":generateContent?key=" + apiKey;
+            
+const host = "generativelanguage" + ".googleapis.com";
+const url = "https://" + host + "/v1beta/models/" + model + ":generateContent?key=" + apiKey;
+
             const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }] }) });
             const data = await res.json();
             if (data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text) return data.candidates[0].content.parts[0].text;
